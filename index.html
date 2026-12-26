@@ -82,7 +82,7 @@ body{
 }
 button,input,select,textarea{font:inherit;color:inherit;margin:0}
 button{background:none;border:0;padding:0;cursor:pointer;color:inherit;-webkit-user-select:none;user-select:none}
-input,textarea{user-select:text;-webkit-user-select:text; caret-color:#8B3DFF; -webkit-tap-highlight-color:transparent}
+input,textarea{user-select:text;-webkit-user-select:text; caret-color:#111111; -webkit-tap-highlight-color:transparent}
 svg{display:block;flex:none}
 .ico{width:21px;height:21px}
 .ico-sm{width:17px;height:17px}
@@ -188,9 +188,9 @@ svg{display:block;flex:none}
 }
 .el-text.editing{outline:none; cursor:text; user-select:text; -webkit-user-select:text}
 /* 아이폰처럼 : 누른 자리에 깔끔한 파란 커서만 — 안드로이드 탭 하이라이트·맞춤법 밑줄 제거 */
-.el-text.editing{caret-color:#8B3DFF; -webkit-tap-highlight-color:transparent}
-.el-text.editing::selection,.el-text.editing *::selection{background:rgba(139,61,255,.20); color:inherit}
-.el-text.editing::-moz-selection,.el-text.editing *::-moz-selection{background:rgba(139,61,255,.20); color:inherit}
+.el-text.editing{caret-color:#111111; -webkit-tap-highlight-color:transparent}
+.el-text.editing::selection,.el-text.editing *::selection{background:rgba(17,17,17,.16); color:inherit}
+.el-text.editing::-moz-selection,.el-text.editing *::-moz-selection{background:rgba(17,17,17,.16); color:inherit}
 .el-text .tx{display:block; width:100%}
 .el-img{overflow:hidden}
 .el-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none; -webkit-user-drag:none}
@@ -6499,9 +6499,9 @@ function elText(text, o) {
     type: 'text', text: text || '텍스트를 입력하세요',
     font: 'Toss Product Sans', size: 64, weight: 700, italic: false, align: 'left', color: '#000000',
     ls: 0, lh: 1.3, upper: false, underline: false,
-    outline: { on: false, color: '#FFFFFF', width: 4 },
+    outline: { on: false, color: '#000000', width: 4 },
     shadow: { on: false, color: 'rgba(0,0,0,.35)', blur: 14, x: 0, y: 6 },
-    glow: { on: false, color: '#7D2AE8', blur: 22, int: 1 },
+    glow: { on: false, color: '#000000', blur: 22, int: 1 },
     box: { on: false, color: '#FFFFFF', radius: 16, pad: 18 },
     curve: { on: false, amt: 60 }
   }, o || {});
@@ -11421,7 +11421,7 @@ function prepTextEditNode(node) {
   node.setAttribute('data-gramm', 'false');
   node.setAttribute('data-gramm_editor', 'false');
   node.setAttribute('data-enable-grammarly', 'false');
-  node.style.caretColor = '#8B3DFF';
+  node.style.caretColor = '#111111';
   try { node.style.webkitTapHighlightColor = 'transparent'; } catch (e) {}
   if (node._tapCaretBound) return;
   node._tapCaretBound = 1;
@@ -12755,8 +12755,8 @@ ACTIONS.addframe = (kind) => {
 ACTIONS.addbadge = (text) => {
   const W = S.project.w, H = S.project.h;
   const w = 60 + text.length * 26;
-  const b = elShape('roundrect', { x: Math.round((W - w) / 2), y: Math.round(H * 0.14), w: w, h: 66, radius: 33, fill: '#7D2AE8', name: '뱃지' });
-  const t = elText(text, { x: b.x, y: b.y + 20, w: w, h: 34, size: 24, weight: 800, color: '#FFFFFF', align: 'center', name: '뱃지 텍스트' });
+  const b = elShape('roundrect', { x: Math.round((W - w) / 2), y: Math.round(H * 0.14), w: w, h: 66, radius: 33, fill: '#FF7A00', name: '뱃지' });
+  const t = elText(text, { x: b.x, y: b.y + 20, w: w, h: 34, size: 24, weight: 800, color: '#000000', align: 'center', name: '뱃지 텍스트' });
   pushHistory();
   curPage().elements.push(b, t);
   S.sel = t.id;
@@ -13202,7 +13202,7 @@ ACTIONS.useBrandFont = (id) => {
     const W = S.project.w;
     const t = elText('텍스트를 입력하세요', {
       x: Math.round(W * 0.1), y: Math.round(S.project.h * 0.45), w: Math.round(W * 0.8),
-      font: f.family, size: 56, weight: 400, color: '#0E1318'
+      font: f.family, size: 56, weight: 400, color: '#000000'
     });
     addElement(t);
     setTimeout(() => startTextEdit(t), 60);
@@ -13468,7 +13468,7 @@ async function registerFont(fileName, buf, dataUrl) {
 /* =========================================================================
    PICKERS
    ========================================================================= */
-let RECENT = ['#7D2AE8', '#0E1318', '#FFFFFF', '#00C4CC', '#E5484D', '#FFD34E'];
+let RECENT = ['#000000'];
 
 /* =========================================================================
    색상 스튜디오 (2026-12-15) — 캔바·피그마식
@@ -15071,12 +15071,12 @@ function propsFx(el) {
     ];
     h += '<div class="sec"><div class="sec-h"><h3>스타일 프리셋</h3><span class="p-sub">한 번에 적용</span></div>' +
       '<div class="tpStrip no-sb">' + pr.map(p => {
-        const st = p[0] === 'shadow' ? 'text-shadow:0 3px 8px rgba(0,0,0,.5);'
-          : p[0] === 'neon' ? 'color:#7D2AE8;text-shadow:0 0 10px rgba(125,42,232,.9),0 0 22px rgba(125,42,232,.55);'
-            : p[0] === 'outline' ? '-webkit-text-stroke:1.6px #7D2AE8;color:transparent;'
-              : p[0] === 'box' ? 'background:#F2F2F7;color:#111;padding:2px 8px;border-radius:6px;'
-                : p[0] === 'sticker' ? 'color:#fff;text-shadow:0 0 2px #111,0 2px 3px rgba(0,0,0,.6);-webkit-text-stroke:2.4px #fff;'
-                  : 'color:var(--ink);';
+        const st = p[0] === 'shadow' ? 'color:#000000;text-shadow:0 3px 8px rgba(0,0,0,.5);'
+          : p[0] === 'neon' ? 'color:#000000;text-shadow:0 0 8px rgba(0,0,0,.55),0 0 16px rgba(0,0,0,.35);'
+            : p[0] === 'outline' ? '-webkit-text-stroke:1.6px #000000;color:#000000;'
+              : p[0] === 'box' ? 'background:#F2F2F7;color:#000000;padding:2px 8px;border-radius:6px;'
+                : p[0] === 'sticker' ? 'color:#000000;text-shadow:0 0 2px #fff,0 2px 3px rgba(0,0,0,.6);-webkit-text-stroke:2.4px #FFFFFF;'
+                  : 'color:#000000;';
         return '<button class="tpCard" data-tpreset="' + p[0] + '" aria-label="' + p[1] + '"><b style="' + st + '">가나</b><i>' + p[1] + '</i></button>';
       }).join('') + '</div></div>';
 
@@ -15212,9 +15212,10 @@ PANEL_MOUNT.props = function () {
     pushHistory();
     const k = b.dataset.tpreset;
     el.shadow.on = false; el.glow.on = false; el.outline.on = false; el.box.on = false;
+    el.color = '#000000';
     if (k === 'shadow') { el.shadow.on = true; el.shadow.blur = 18; el.shadow.y = 6; el.shadow.color = 'rgba(0,0,0,.45)'; }
-    if (k === 'neon') { el.glow.on = true; el.glow.blur = 26; el.glow.color = el.color === '#FFFFFF' ? '#7D2AE8' : el.color; }
-    if (k === 'outline') { el.outline.on = true; el.outline.width = 4; el.outline.color = el.color === '#FFFFFF' ? '#7D2AE8' : '#FFFFFF'; }
+    if (k === 'neon') { el.glow.on = true; el.glow.blur = 26; el.glow.color = '#000000'; }
+    if (k === 'outline') { el.outline.on = true; el.outline.width = 4; el.outline.color = '#000000'; }
     if (k === 'box') { el.box.on = true; el.box.color = 'rgba(255,255,255,.92)'; el.box.radius = 18; el.box.pad = 20; }
     if (k === 'sticker') {
       el.outline.on = true; el.outline.width = 6; el.outline.color = '#FFFFFF';
@@ -15436,9 +15437,10 @@ PANEL_MOUNT.props = function () {
   $$('[data-textfx]', body).forEach(b => b.addEventListener('click', () => {
     pushHistory();
     const k = b.dataset.textfx;
+    el.color = '#000000';
     if (k === 'shadow') { el.shadow.on = true; el.shadow.blur = 16; el.shadow.y = 6; el.shadow.color = 'rgba(0,0,0,.45)'; }
-    if (k === 'neon') { el.glow.on = true; el.glow.blur = 26; el.glow.color = el.color; }
-    if (k === 'outline') { el.outline.on = true; el.outline.width = 4; }
+    if (k === 'neon') { el.glow.on = true; el.glow.blur = 26; el.glow.color = '#000000'; }
+    if (k === 'outline') { el.outline.on = true; el.outline.width = 4; el.outline.color = '#000000'; }
     if (k === 'box') { el.box.on = true; }
     if (k === 'none') { el.shadow.on = false; el.glow.on = false; el.outline.on = false; el.box.on = false; }
     renderAll(); scheduleSave(); renderPanel('props');
@@ -16771,7 +16773,7 @@ async function runApp(id) {
     const size = Math.round(Math.min(S.project.w, S.project.h) * 0.62);
     const el = elText('곡선 텍스트', {
       x: Math.round((S.project.w - size) / 2), y: Math.round(S.project.h * 0.32), w: size,
-      size: Math.round(size * 0.14), weight: 800, color: '#0E1318', align: 'center', name: '곡선 텍스트'
+      size: Math.round(size * 0.14), weight: 800, color: '#000000', align: 'center', name: '곡선 텍스트'
     });
     el.curve = { on: true, amt: 55 };
     el.h = curveHeight(el);
@@ -17484,11 +17486,11 @@ function makeStarter() {
   const W = 1080, H = 1080, els = [];
   els.push(SP('rect', 0, 0, W, H, { fill: PAPER, name: '배경' }));
   els.push(SP('roundrect', W * 0.66, H * 0.12, W * 0.24, H * 0.24, { fill: SAND, radius: 240, name: '도형' }));
-  els.push(TX('CANVA STUDIO', 92, 120, 520, { font: 'Barlow Condensed', size: 26, weight: 600, color: '#948C7C', ls: 7, name: '키커' }));
-  els.push(TX('새로운\n시작', 84, 200, 760, { font: 'Pretendard', size: 132, weight: 800, color: INK, lh: 1.06, ls: -7, name: '제목' }));
+  els.push(TX('CANVA STUDIO', 92, 120, 520, { font: 'Barlow Condensed', size: 26, weight: 600, color: '#000000', ls: 7, name: '키커' }));
+  els.push(TX('새로운\n시작', 84, 200, 760, { font: 'Pretendard', size: 132, weight: 800, color: '#000000', lh: 1.06, ls: -7, name: '제목' }));
   els.push(SP('line', 90, 640, 220, 1.5, { fill: '#B5AA95', lw: 2, name: '라인' }));
-  els.push(TX('2026 · 첫 디자인을\n여기서 시작해 보세요', 90, 676, 620, { font: 'Pretendard', size: 30, weight: 400, color: '#6E695E', lh: 1.7, name: '부제목' }));
-  els.push(TX('디자인 시작하기  →', 90, 900, 420, { font: 'Pretendard', size: 24, weight: 600, color: INK, name: '안내' }));
+  els.push(TX('2026 · 첫 디자인을\n여기서 시작해 보세요', 90, 676, 620, { font: 'Pretendard', size: 30, weight: 400, color: '#000000', lh: 1.7, name: '부제목' }));
+  els.push(TX('디자인 시작하기  →', 90, 900, 420, { font: 'Pretendard', size: 24, weight: 600, color: '#000000', name: '안내' }));
   return { id: uid('prj'), name: '새로운 시작', w: W, h: H, updatedAt: Date.now(), pages: [{ id: uid('pg'), bg: PAPER, elements: els }] };
 }
 
@@ -21082,7 +21084,7 @@ else boot();
     ['#C471F5', '#FA71CD'], ['#43E97B', '#38F9D7'], ['#30CFD0', '#330867'],
     ['#A8EDEA', '#FED6E3']
   ];
-  const SWATCH_RECENT_FALLBACK = ['#FFFFFF', '#000000', '#0B1F5B', '#111111', '#5A5A5A'];
+  const SWATCH_RECENT_FALLBACK = ['#000000'];
 
   /* ---------------------------------------------------------------- utils */
   const cxEl = () => (typeof selEl === 'function' ? selEl() : null);
@@ -21320,7 +21322,7 @@ else boot();
         }
       } catch (e) {}
     }
-    const topLim = 8, gap = 10;
+    const topLim = 8, gap = 14; /* R45: 프레임 바깥 여백(5px) 포함해도 알약을 가리지 않게 */
     const hh = h.offsetHeight || 44;
     const roomAbove = top - topLim, roomBelow = lowLim - bottom;
     let side = 'above';
@@ -21617,7 +21619,7 @@ else boot();
             const p = presets.find(x => x.t === b.dataset.cv);
             const t = cxEl(); if (!p || !t || t.type !== 'text') return;
             push();
-            t.size = p.size; t.weight = p.weight; t.lh = p.lh;
+            t.size = p.size; t.weight = p.weight; t.lh = p.lh; t.color = '#000000';
             fullRepaint(); toast('“' + p.t + '” 스타일을 적용했어요');
           });
         });
@@ -21912,7 +21914,7 @@ else boot();
         '<button class="cxrowitem' + (ol.on ? ' on' : '') + '" data-cx="fx" data-cv="outline"><span class="cri-ico">' + CXI.hstyle + '</span><span class="cri-t">글자 외곽선</span><span class="cri-s">' + (ol.on ? '켜짐' : '꺼짐') + '</span></button>' +
         '</div>' +
         '<div class="cxssec"><div class="cxssec-h"><h4>효과 색상</h4></div><div class="cxgrid">' +
-        ['#000000', '#FFFFFF', '#8B3DFF', '#8B3DFF', '#DC2626', '#F59E0B', '#16A34A', '#0EA5E9'].map(c =>
+        ['#000000', '#111111', '#5A5A5A', '#AEAEB2', '#FFFFFF', '#DC2626', '#F59E0B', '#16A34A'].map(c =>
           '<button class="cxsw" data-cx="fxcolor" data-cv="' + c + '" style="background:' + c + '"></button>').join('') +
         '</div></div>'
     });
@@ -22057,6 +22059,7 @@ else boot();
         row(CXI.align, '가운데로', 'pos', 'center') +
         row(CXI.grid4, '여러 요소 선택', 'act', 'multisel') +
         (el.type === 'text' ? row(CXI.hstyle, '텍스트 스타일', 'act', 'tstyle') : '') +
+        (el.type === 'text' ? '<button class="cxrowitem" data-act="r45props"><span class="cri-ico">' + CXI.blist + '</span><span class="cri-t">텍스트 설정 · 배경 상자</span><span class="cri-chev">' + CXI.chevR + '</span></button>' : '') +
         row(CXI.memo, '메모', 'memo') +
         '</div>'
     });
@@ -22286,8 +22289,8 @@ else boot();
         if (!el) return;
         push();
         if (arg === 'shadow') el.shadow = Object.assign({ on: !(el.shadow && el.shadow.on), color: 'rgba(0,0,0,.35)', blur: 16, x: 0, y: 8 }, el.shadow || {});
-        if (arg === 'glow') el.glow = Object.assign({ on: !(el.glow && el.glow.on), color: '#8B3DFF', blur: 24 }, el.glow || {});
-        if (arg === 'outline') el.outline = Object.assign({ on: !(el.outline && el.outline.on), color: '#FFFFFF', width: 4 }, el.outline || {});
+        if (arg === 'glow') el.glow = Object.assign({ on: !(el.glow && el.glow.on), color: '#000000', blur: 24 }, el.glow || {});
+        if (arg === 'outline') el.outline = Object.assign({ on: !(el.outline && el.outline.on), color: '#000000', width: 4 }, el.outline || {});
         fullRepaint(); refreshSheet(); haptic(6);
         return;
       }
@@ -26505,16 +26508,16 @@ html body #nav #tabSeg .tabItem.on .nv-lb{ font-weight:700 !important; }
 
 #txOverlay{ position:absolute; inset:0; z-index:64; pointer-events:none; display:none; }
 #txOverlay.on{ display:block; }
-#txOverlay .tx-hl{ position:absolute; background:rgba(139,61,255,.24); border-radius:2px; pointer-events:none; }
-#txOverlay .tx-caret{ position:absolute; width:2px; border-radius:1px; background:#A56BFF; margin-left:-1px; display:none;
+#txOverlay .tx-hl{ position:absolute; background:rgba(17,17,17,.16); border-radius:2px; pointer-events:none; }
+#txOverlay .tx-caret{ position:absolute; width:2px; border-radius:1px; background:#111111; margin-left:-1px; display:none;
   animation:r21blink 1.06s steps(1,end) infinite; }
 #txOverlay .tx-caret.on{ display:block; }
 @keyframes r21blink{ 0%,48%{ opacity:1 } 50%,100%{ opacity:0 } }
 #txOverlay .tx-h{ position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; pointer-events:auto; display:none; }
 #txOverlay .tx-h.on{ display:block; }
-#txOverlay .tx-h i{ position:absolute; left:14px; width:2px; height:24px; background:#A56BFF; border-radius:1px; }
+#txOverlay .tx-h i{ position:absolute; left:14px; width:2px; height:24px; background:#111111; border-radius:1px; }
 #txOverlay .tx-h b{ position:absolute; left:7px; width:16px; height:16px; border-radius:50%; background:#fff;
-  box-shadow:0 1px 5px rgba(0,0,0,.30), 0 0 0 1.6px #A56BFF; }
+  box-shadow:0 1px 5px rgba(0,0,0,.30), 0 0 0 1.6px #111111; }
 #txOverlay .tx-h.a i{ top:1px } #txOverlay .tx-h.a b{ top:0 }
 #txOverlay .tx-h.b i{ bottom:1px } #txOverlay .tx-h.b b{ bottom:0 }
 #txOverlay .tx-pop{ position:absolute; display:none; align-items:stretch; background:#fff; border-radius:11px;
@@ -26529,11 +26532,11 @@ html body #nav #tabSeg .tabItem.on .nv-lb{ font-weight:700 !important; }
   border-right:.5px solid rgba(15,20,25,.10); border-bottom:.5px solid rgba(15,20,25,.10); }
 #txOverlay .tx-pop.up::after{ bottom:auto; top:-6px; box-shadow:none;
   border:0; border-left:.5px solid rgba(15,20,25,.10); border-top:.5px solid rgba(15,20,25,.10); }
-#txOverlay .tx-pop button{ padding:0 12px; height:38px; font-size:13.5px; font-weight:700; letter-spacing:-.02em; color:#A56BFF;
+#txOverlay .tx-pop button{ padding:0 12px; height:38px; font-size:13.5px; font-weight:700; letter-spacing:-.02em; color:#111111;
   background:#fff; white-space:nowrap; flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 #txOverlay .tx-pop button + button{ border-left:1px solid rgba(60,60,67,.12); }
 #txOverlay .tx-pop button:active{ background:#F2F4F8; }
-#txOverlay .tx-pop button.dim{ color:rgba(139,61,255,.42); }
+#txOverlay .tx-pop button.dim{ color:rgba(17,17,17,.38); }
 /* 키보드 퀵바의 커서 이동 (아이폰 키보드 화살표 자리) */
 #cxKb .cxk-caret{ font-size:15px; font-weight:800; letter-spacing:-.04em; }
 /* 필터 칩은 넓은 화면에서도 한 줄 (줄바꿈하면 목록이 밀린다) */
@@ -33839,12 +33842,12 @@ html[data-theme="dark"]{
 }
 
 /* --- 텍스트 선택 · 길게 누르기 --- */
-::selection{ background:rgba(139,61,255,.22); color:inherit }
-::-moz-selection{ background:rgba(139,61,255,.22); color:inherit }
+::selection{ background:rgba(17,17,17,.18); color:inherit }
+::-moz-selection{ background:rgba(17,17,17,.18); color:inherit }
 html, body, #viewport, #stage, #pageEl, .el, .el *, #dock, #topbar, #cxKb, #cxPill, #selPill, .cxt, .dock-item {
   -webkit-touch-callout:none;
 }
-#pageEl .el-text.editing, #pageEl .el-text.editing *{ user-select:text; -webkit-user-select:text; caret-color:#8B3DFF !important; }
+#pageEl .el-text.editing, #pageEl .el-text.editing *{ user-select:text; -webkit-user-select:text; caret-color:#111111 !important; }
 
 /* --- 공통 컴포넌트 : 캔바 규격 --- */
 body{ color:var(--cv-ink); }
@@ -34124,20 +34127,24 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
     var dup = { label: '복제', act: 'dupsel', iconHtml: iconOf('copy', 'ico') };
     var del = { label: '삭제', act: 'delsel', cls: 'danger', iconHtml: iconOf('trash', 'ico') };
     if (el.type === 'text') {
+      /* R45 — 캔바 모바일 텍스트 편집 바 순서:
+         편집 · 글꼴 · 글자 크기 · 색상 · 서식 · 정렬 · 목록 · 간격 · 효과 · 애니메이션 · 투명도 · 위치 · 레이어 · 복제 · 잠금 · 삭제 · 더보기 */
       return [
         { label: '편집', act: 'textedit', iconHtml: iconOf('type', 'ico') },
-        { label: '글꼴', act: 'fontpicker', iconHtml: iconOf('font', 'ico') },
-        { label: '글자 크기', act: 'quicksize', iconHtml: iconOf('size', 'ico') },
-        { label: '색상', act: 'color', arg: 'text', iconHtml: iconOf('droplet', 'ico') },
-        { label: '서식', act: 'props', arg: 'style', iconHtml: iconOf('bold', 'ico') },
-        { label: '정렬', act: 'r39textalign', iconHtml: iconOf('alignLeft', 'ico') },
-        { label: '간격', act: 'quickspacing', iconHtml: iconOf('opacity', 'ico') },
-        { label: '효과', act: 'props', arg: 'fx', iconHtml: iconOf('effect', 'ico') },
+        { label: '글꼴', act: 'r45font', iconHtml: iconOf('font', 'ico') },
+        { label: '글자 크기', act: 'r45size', iconHtml: iconOf('size', 'ico') },
+        { label: '색상', act: 'r45color', iconHtml: iconOf('droplet', 'ico') },
+        { label: '서식', act: 'r45format', iconHtml: iconOf('bold', 'ico') },
+        { label: '정렬', act: 'r45align', iconHtml: iconOf('alignLeft', 'ico') },
+        { label: '목록', act: 'r45list', iconHtml: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.4h11M9 12h11M9 17.6h11"/><circle cx="4.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.6" r="1.15" fill="currentColor" stroke="none"/></svg>' },
+        { label: '간격', act: 'r45spacing', iconHtml: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 12h4.2M15.4 12h4.2M12 4.6v14.8"/><path d="m9.5 7.2 2.5-2.5 2.5 2.5M9.5 16.8l2.5 2.5 2.5-2.5"/></svg>' },
+        { label: '효과', act: 'r45fx', iconHtml: iconOf('effect', 'ico') },
         { label: '애니메이션', cx: 'tool', ca: 'anim', iconHtml: iconOf('play', 'ico') },
-        { label: '투명도', act: 'quickopacity', iconHtml: iconOf('opacity', 'ico') },
+        { label: '투명도', act: 'r45opacity', iconHtml: iconOf('opacity', 'ico') },
         { label: '위치', cx: 'tool', ca: 'position', iconHtml: iconOf('position', 'ico') },
         { label: '레이어', cx: 'tool', ca: 'layer', iconHtml: iconOf('layers', 'ico') },
-        dup, lockAct, del
+        dup, lockAct, del,
+        { label: '더보기', cx: 'more', iconHtml: iconOf('dots', 'ico') }
       ];
     }
     if (el.type === 'image') {
@@ -34222,7 +34229,7 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
     if (!k) return null;
     var colA = '<span style="position:relative;display:grid;place-items:center;width:22px;height:22px">' +
       '<span style="font-size:16px;font-weight:800;line-height:1;margin-top:-3px">A</span>' +
-      '<span style="position:absolute;left:1px;right:1px;bottom:0;height:4px;border-radius:2px;background:#8B3DFF"></span></span>';
+      '<span style="position:absolute;left:1px;right:1px;bottom:0;height:4px;border-radius:2px;background:#111111"></span></span>';
     var row =
       kbBtn('data-cx="kb" data-ca="font"', '<span style="font-family:Georgia,serif;font-size:17px;font-weight:600">Ff</span>', '글꼴') +
       kbBtn('data-cx="kb" data-ca="size"', '<span data-kbsize style="font-size:14px;font-weight:800;letter-spacing:-.02em">—</span>', '크기') +
@@ -34237,8 +34244,7 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
       kbBtn('data-cx="kb" data-ca="align"', iconOf('alignLeft', ''), '정렬') +
       kbBtn('data-cx="kb" data-ca="list"', '<span style="display:flex;align-items:center;gap:4px"><span style="display:flex;flex-direction:column;gap:3px"><i style="width:3px;height:3px;border-radius:50%;background:currentColor;display:block"></i><i style="width:3px;height:3px;border-radius:50%;background:currentColor;display:block"></i><i style="width:3px;height:3px;border-radius:50%;background:currentColor;display:block"></i></span><span style="display:flex;flex-direction:column;gap:3.4px"><i style="width:13px;height:2px;background:currentColor;border-radius:1px;display:block"></i><i style="width:13px;height:2px;background:currentColor;border-radius:1px;display:block"></i><i style="width:13px;height:2px;background:currentColor;border-radius:1px;display:block"></i></span></span>', '목록') +
       '<span class="r39kb-div"></span>' +
-      kbBtn('data-cx="kb" data-ca="ls"', '<span style="font-size:13px;font-weight:800;letter-spacing:-.02em">T↔</span>', '자간') +
-      kbBtn('data-cx="kb" data-ca="lh"', '<span style="font-size:13px;font-weight:800;letter-spacing:-.02em">T↕</span>', '줄간격') +
+      kbBtn('data-cx="kb" data-ca="spacing"', '<span style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.02;font-size:11.5px;font-weight:800;letter-spacing:-.04em"><span>T↔</span><span>T↕</span></span>', '간격') +
       '<span class="r39kb-div"></span>' +
       kbBtn('data-r39kb="fx"', iconOf('effect', ''), '효과') +
       kbBtn('data-r39kb="opacity"', iconOf('opacity', ''), '투명도') +
@@ -34252,10 +34258,10 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
     e.preventDefault(); e.stopPropagation();
     var k = b.getAttribute('data-r39kb');
     if (k === 'done') { try { finishTextEdit(); } catch (err) {} return; }
-    if (k === 'opacity') { try { ACTIONS.quickopacity(); } catch (err) {} return; }
+    if (k === 'opacity') { try { finishTextEdit(); } catch (err) {} setTimeout(function () { try { ACTIONS.r45opacity(); } catch (err) {} }, 60); return; }
     if (k === 'fx') {
       try { finishTextEdit(); } catch (err) {}
-      setTimeout(function () { try { if (window.__cx && window.__cx.handle) window.__cx.handle('tool', 'fx'); } catch (err) {} }, 60);
+      setTimeout(function () { try { ACTIONS.r45fx(); } catch (err) {} }, 60);
     }
   }, true);
 
@@ -34498,11 +34504,11 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
     if (el.shadow.color == null) el.shadow.color = 'rgba(0,0,0,.35)';
   }
   function glowBase(el) {
-    el.glow = el.glow || { on: false, color: '#8B3DFF', blur: 22 };
+    el.glow = el.glow || { on: false, color: '#000000', blur: 22 };
     if (el.glow.blur == null) el.glow.blur = 22;
   }
   function olBase(el) {
-    el.outline = el.outline || { on: false, color: '#8B3DFF', width: 3 };
+    el.outline = el.outline || { on: false, color: '#000000', width: 3 };
     if (el.outline.width == null) el.outline.width = 3;
   }
   function boxBase(el) {
@@ -34514,7 +34520,7 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
     setShadowBase(el); glowBase(el); olBase(el); boxBase(el);
     el.shadow.on = false; el.glow.on = false; el.outline.on = false; el.box.on = false;
     if (el.curve) el.curve.on = false;
-    if (el.color === 'transparent' || el.color === 'rgba(0,0,0,0)') el.color = '#0E1318';
+    if (el.color === 'transparent' || el.color === 'rgba(0,0,0,0)') el.color = '#000000';
     el.tfx = '';
   }
   ACTIONS.r39tfx = function (name) {
@@ -34522,23 +34528,24 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
     if (!el || el.type !== 'text') return;
     try { pushHistory(); } catch (e) {}
     clearTextFx(el);
+    el.color = '#000000';
     if (name === 'shadow') {
       el.shadow.on = true; el.shadow.blur = 16; el.shadow.x = 0; el.shadow.y = 8; el.shadow.color = 'rgba(0,0,0,.45)';
     } else if (name === 'lift') {
       el.shadow.on = true; el.shadow.blur = 0; el.shadow.x = 0; el.shadow.y = 10; el.shadow.color = 'rgba(0,0,0,.26)';
     } else if (name === 'hollow') {
-      el.color = 'transparent'; el.outline.on = true; el.outline.width = 3; el.outline.color = '#8B3DFF';
+      el.color = 'transparent'; el.outline.on = true; el.outline.width = 3; el.outline.color = '#000000';
     } else if (name === 'splice') {
-      el.shadow.on = true; el.shadow.blur = 0; el.shadow.x = 10; el.shadow.y = 10; el.shadow.color = 'rgba(139,61,255,.45)';
+      el.shadow.on = true; el.shadow.blur = 0; el.shadow.x = 10; el.shadow.y = 10; el.shadow.color = 'rgba(0,0,0,.45)';
     } else if (name === 'outline') {
-      el.outline.on = true; el.outline.width = 3; el.outline.color = '#8B3DFF';
+      el.outline.on = true; el.outline.width = 3; el.outline.color = '#000000';
     } else if (name === 'echo') {
-      el.shadow.on = true; el.shadow.blur = 0; el.shadow.x = 8; el.shadow.y = 8; el.shadow.color = 'rgba(139,61,255,.34)';
+      el.shadow.on = true; el.shadow.blur = 0; el.shadow.x = 8; el.shadow.y = 8; el.shadow.color = 'rgba(0,0,0,.34)';
     } else if (name === 'glitch') {
-      el.shadow.on = true; el.shadow.blur = 1; el.shadow.x = -4; el.shadow.y = 2; el.shadow.color = '#00C4CC';
-      el.glow.on = true; el.glow.blur = 6; el.glow.color = '#FF3B8D';
+      el.shadow.on = true; el.shadow.blur = 1; el.shadow.x = -4; el.shadow.y = 2; el.shadow.color = 'rgba(0,0,0,.55)';
+      el.glow.on = true; el.glow.blur = 6; el.glow.color = 'rgba(0,0,0,.35)';
     } else if (name === 'neon') {
-      el.glow.on = true; el.glow.blur = 26; el.glow.color = el.color && el.color !== 'transparent' ? el.color : '#8B3DFF';
+      el.glow.on = true; el.glow.blur = 26; el.glow.color = '#000000';
     } else if (name === 'box') {
       el.box.on = true;
     } else if (name === 'curve') {
@@ -34576,9 +34583,9 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
       (el.curve && el.curve.on ? '<div class="row"><span class="lbl">곡률</span><div class="ctl"><input type="range" min="-100" max="100" step="1" value="' + el.curve.amt + '" data-p="curve.amt"><span class="val">' + Math.round(el.curve.amt) + '%</span></div></div>' : '') +
       '</div>';
     h += '<div class="sec"><div class="sec-h"><h3>색 · 세부</h3></div>' +
-      '<div class="row"><span class="lbl">외곽선 색</span><div class="ctl"><button type="button" class="chip" data-act="outlineColor" style="gap:6px"><span class="cchip" style="background:' + esc(ol.color || '#8B3DFF') + '"></span>' + esc(String(ol.color || '#8B3DFF').toUpperCase()) + '</button></div></div>' +
+      '<div class="row"><span class="lbl">외곽선 색</span><div class="ctl"><button type="button" class="chip" data-act="outlineColor" style="gap:6px"><span class="cchip" style="background:' + esc(ol.color || '#000000') + '"></span>' + esc(String(ol.color || '#000000').toUpperCase()) + '</button></div></div>' +
       '<div class="row"><span class="lbl">그림자 색</span><div class="ctl"><button type="button" class="chip" data-act="shadowColor" style="gap:6px"><span class="cchip" style="background:' + esc(typeof shadowColorOf === 'function' ? shadowColorOf(el) : '#000000') + '"></span>색</button></div></div>' +
-      '<div class="row"><span class="lbl">발광 색</span><div class="ctl"><button type="button" class="chip" data-act="glowColor" style="gap:6px"><span class="cchip" style="background:' + esc(gl.color || '#8B3DFF') + '"></span>' + esc(String(gl.color || '#8B3DFF').toUpperCase()) + '</button></div></div>' +
+      '<div class="row"><span class="lbl">발광 색</span><div class="ctl"><button type="button" class="chip" data-act="glowColor" style="gap:6px"><span class="cchip" style="background:' + esc(gl.color || '#000000') + '"></span>' + esc(String(gl.color || '#000000').toUpperCase()) + '</button></div></div>' +
       '<div class="row"><span class="lbl">배경 박스</span><div class="ctl"><div class="switch' + (bx.on ? ' on' : '') + '" data-toggle="box.on"></div><button type="button" class="chip" data-act="boxColor" style="gap:6px"><span class="cchip" style="background:' + esc(bx.color || '#FFFFFF') + '"></span></button></div></div>' +
       '<div class="row"><span class="lbl">박스 여백</span><div class="ctl"><input type="range" min="0" max="80" step="1" value="' + (bx.pad || 18) + '" data-p="box.pad"><span class="val">' + (bx.pad || 18) + '</span></div></div>' +
       '<div class="row"><span class="lbl">박스 둥글기</span><div class="ctl"><input type="range" min="0" max="80" step="1" value="' + (bx.radius || 16) + '" data-p="box.radius"><span class="val">' + (bx.radius || 16) + '</span></div></div>' +
@@ -35831,7 +35838,7 @@ html body .r39FxCard.on b{ color:#111111 !important; }
 .r39FxArt, .r39FxArt.fx-shadow, .r39FxArt.fx-lift, .r39FxArt.fx-hollow, .r39FxArt.fx-splice,
 .r39FxArt.fx-outline, .r39FxArt.fx-echo, .r39FxArt.fx-glitch, .r39FxArt.fx-neon, .r39FxArt.fx-box,
 .r39FxArt.fx-curve, .r39FxArt.fx-none{ color:#111111 !important; -webkit-text-stroke-color:#111111 !important; text-shadow:none !important; }
-.r39FxArt.fx-hollow{ -webkit-text-stroke:1.6px #111111 !important; color:transparent !important; }
+.r39FxArt.fx-hollow{ -webkit-text-stroke:1.6px #111111 !important; color:#111111 !important; -webkit-text-fill-color:transparent !important; }
 .r39FxArt.fx-outline{ -webkit-text-stroke:1.2px #111111 !important; }
 .r39FxArt.fx-neon{ text-shadow:0 0 6px rgba(17,17,17,.45) !important; }
 .r39FxArt.fx-box{ background:#111111 !important; color:#FFFFFF !important; }
@@ -37465,6 +37472,776 @@ input[type=range]::-webkit-slider-runnable-track{ background:linear-gradient(to 
   R43.applyEditorKnockout = applyEditorKnockout;
   R43.scheduleMask = scheduleMask;
   R43.maskURL = maskURL;
+})();
+</script>
+
+
+<style id="r45-textbox-css">
+/* ============================================================================
+   R45 · 2026-12-26 — 텍스트 박스 캔바화 · 텍스트 색상 #000000 통일
+   ① 선택 프레임: 글자 실측 박스(el.w·el.h)는 그대로 두고, 화면 기준 5px 바깥에 그린다
+      → 작은 글자에서 알약 바가 글자에 닿던 문제 해결 (박스 여백/잘림 없음)
+   ② 모서리 원형 점(6.5~11px) · 좌우/상하 알약 바(5~6px 두께 · 최대 24px) — 차콜 모노톤
+   ③ 44px 터치 영역은 바깥쪽으로 넓게 → 글자 안쪽 탭/드래그 방해 최소
+   ============================================================================ */
+#selBox.r45text .frame{
+  inset: calc(-1 * var(--r45pad, 6px) / var(--z, 1)) !important;
+  outline: calc(1.5px / var(--z, 1)) solid #111111 !important;
+  border-radius: calc(2px / var(--z, 1)) !important;
+}
+#selBox.r45text .h{
+  background: #FFFFFF !important;
+  border: calc(1.5px / var(--z, 1)) solid #111111 !important;
+  box-shadow: 0 calc(1px / var(--z, 1)) calc(2px / var(--z, 1)) rgba(0,0,0,.18) !important;
+  transition: none !important;
+}
+/* 모서리 원형 점 */
+#selBox.r45text .h.nw, #selBox.r45text .h.ne, #selBox.r45text .h.sw, #selBox.r45text .h.se{
+  width: calc(var(--r45cd, 10px) / var(--z, 1)) !important;
+  height: calc(var(--r45cd, 10px) / var(--z, 1)) !important;
+  border-radius: 50% !important;
+  z-index: 5 !important;
+}
+#selBox.r45text .h.nw{ left: calc(-1 * var(--r45pad, 6px) / var(--z, 1)) !important; top: calc(-1 * var(--r45pad, 6px) / var(--z, 1)) !important; }
+#selBox.r45text .h.ne{ left: calc(100% + var(--r45pad, 6px) / var(--z, 1)) !important; top: calc(-1 * var(--r45pad, 6px) / var(--z, 1)) !important; }
+#selBox.r45text .h.sw{ left: calc(-1 * var(--r45pad, 6px) / var(--z, 1)) !important; top: calc(100% + var(--r45pad, 6px) / var(--z, 1)) !important; }
+#selBox.r45text .h.se{ left: calc(100% + var(--r45pad, 6px) / var(--z, 1)) !important; top: calc(100% + var(--r45pad, 6px) / var(--z, 1)) !important; }
+/* 좌우 알약 바 — 폭(줄바꿈) 조절 */
+#selBox.r45text .h.e, #selBox.r45text .h.w{
+  width: calc(var(--r45pt, 6px) / var(--z, 1)) !important;
+  height: calc(var(--r45plv, 24px) / var(--z, 1)) !important;
+  border-radius: calc(var(--r45pt, 6px) / var(--z, 1)) !important;
+  z-index: 4 !important;
+}
+#selBox.r45text .h.e{ left: calc(100% + var(--r45pad, 6px) / var(--z, 1)) !important; top: 50% !important; }
+#selBox.r45text .h.w{ left: calc(-1 * var(--r45pad, 6px) / var(--z, 1)) !important; top: 50% !important; }
+/* 상하 알약 바 — 글씨 크기 조절 */
+#selBox.r45text .h.n, #selBox.r45text .h.s{
+  width: calc(var(--r45pl, 24px) / var(--z, 1)) !important;
+  height: calc(var(--r45pt, 6px) / var(--z, 1)) !important;
+  border-radius: calc(var(--r45pt, 6px) / var(--z, 1)) !important;
+  z-index: 4 !important;
+}
+#selBox.r45text .h.n{ left: 50% !important; top: calc(-1 * var(--r45pad, 6px) / var(--z, 1)) !important; }
+#selBox.r45text .h.s{ left: 50% !important; top: calc(100% + var(--r45pad, 6px) / var(--z, 1)) !important; }
+
+/* 44px 터치 영역 — 바깥쪽으로 넓게, 글자 안쪽 침범은 최소 */
+#selBox.r45text .h::after{ inset: auto !important; border-radius: calc(12px / var(--z, 1)) !important; }
+#selBox.r45text .h.nw::after{ left: calc(-38px / var(--z, 1)) !important; top: calc(-38px / var(--z, 1)) !important; width: calc(44px / var(--z, 1)) !important; height: calc(44px / var(--z, 1)) !important; }
+#selBox.r45text .h.ne::after{ right: calc(-38px / var(--z, 1)) !important; top: calc(-38px / var(--z, 1)) !important; width: calc(44px / var(--z, 1)) !important; height: calc(44px / var(--z, 1)) !important; }
+#selBox.r45text .h.sw::after{ left: calc(-38px / var(--z, 1)) !important; bottom: calc(-38px / var(--z, 1)) !important; width: calc(44px / var(--z, 1)) !important; height: calc(44px / var(--z, 1)) !important; }
+#selBox.r45text .h.se::after{ right: calc(-38px / var(--z, 1)) !important; bottom: calc(-38px / var(--z, 1)) !important; width: calc(44px / var(--z, 1)) !important; height: calc(44px / var(--z, 1)) !important; }
+#selBox.r45text .h.e::after{ right: calc(-40px / var(--z, 1)) !important; top: 50% !important; width: calc(44px / var(--z, 1)) !important; height: calc(44px / var(--z, 1)) !important; transform: translateY(-50%); }
+#selBox.r45text .h.w::after{ left: calc(-40px / var(--z, 1)) !important; top: 50% !important; width: calc(44px / var(--z, 1)) !important; height: calc(44px / var(--z, 1)) !important; transform: translateY(-50%); }
+#selBox.r45text .h.n::after{ top: calc(-40px / var(--z, 1)) !important; left: 50% !important; width: calc(44px / var(--z, 1)) !important; height: calc(44px / var(--z, 1)) !important; transform: translateX(-50%); }
+#selBox.r45text .h.s::after{ bottom: calc(-40px / var(--z, 1)) !important; left: 50% !important; width: calc(44px / var(--z, 1)) !important; height: calc(44px / var(--z, 1)) !important; transform: translateX(-50%); }
+
+/* 텍스트 패널 샘플·프리셋 미리보기 — 전부 #000000 */
+html body #sheetBody .tx2-sample{ color: #000000 !important; }
+html body #sheetBody .tpCard b{ color: #000000 !important; }
+html body #sheetBody .tpCard[data-tpreset="outline"] b{ -webkit-text-stroke: 1.5px #000000 !important; color: #000000 !important; }
+html body #sheetBody .tpCard[data-tpreset="neon"] b{ color: #000000 !important; text-shadow: 0 0 6px rgba(0,0,0,.55), 0 0 12px rgba(0,0,0,.35) !important; }
+html body #sheetBody .tpCard[data-tpreset="sticker"] b{ color: #000000 !important; -webkit-text-stroke: 2px #FFFFFF !important; text-shadow: 0 1px 2px rgba(0,0,0,.35) !important; }
+html body #sheetBody #fpList .font-row .fp-name, html body #sheetBody .font-row .fp-name{ color: #000000 !important; }
+</style>
+
+<script id="r45-js">
+/* ============================================================================
+   R45 · 2026-12-26 — 텍스트 선택 박스(캔바식) + 리사이즈 보정
+   - 선택 프레임은 글자 박스에서 화면 기준 5px 바깥 (글자에 핸들이 닿지 않음)
+   - 모서리 원형 점 · 좌우/상하 알약 바 · 간격/크기를 박스 화면 크기에 맞춰 동적 계산
+   - 리사이즈 시작 좌표를 바깥 여백(5px)만큼 보정 → 드래그 첫 프레임부터 1:1 (튐 없음)
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.__R45) return;
+  var R45 = window.__R45 = { ver: 'r45' };
+  var doc = document;
+  function Q(s, r) { try { return (r || doc).querySelector(s); } catch (e) { return null; } }
+  function cl(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  var PAD = 6;         /* 선택 프레임이 글자 박스에서 떨어지는 화면 px */
+  var MIN_W = 24, MIN_SIZE = 6, MAX_SIZE = 600;
+
+  /* --- 선택 박스 스타일: 원형 점·알약 크기/표시 여부 --- */
+  function r45StyleSelBox(el) {
+    var box = Q('#selBox');
+    if (!box) return;
+    if (!el || el.type !== 'text' || box.style.display === 'none') {
+      box.classList.remove('r45text');
+      return;
+    }
+    box.classList.add('r45text');
+    var z = S.zoom || 1;
+    var sw = Math.max(0, el.w * z) + PAD * 2;   /* 확장 프레임 화면 폭 */
+    var sh = Math.max(0, el.h * z) + PAD * 2;   /* 확장 프레임 화면 높이 */
+    var cd = cl(Math.min(sw, sh) * 0.26, 6.5, 11);   /* 모서리 원형 점 지름 */
+    if (sw < cd + 2) cd = Math.max(4, sw - 2);
+    var pt = cl(cd * 0.55, 5, 6);                    /* 알약 두께 */
+    var pl = cl(sw - cd - 8, 0, 24);                 /* 위/아래 알약 길이 (점 좌우 간격 4px) */
+    var plv = cl(sh - cd - 6, 0, 24);                /* 좌/우 알약 길이 (점 상하 간격 3px) */
+    var isCurve = !!(el.curve && el.curve.on);
+    var showNS = !isCurve && pl >= 10;
+    var showEW = plv >= 6.5;
+
+    box.style.setProperty('--r45pad', PAD + 'px');
+    box.style.setProperty('--r45cd', r2(cd) + 'px');
+    box.style.setProperty('--r45pt', r2(pt) + 'px');
+    box.style.setProperty('--r45pl', r2(pl) + 'px');
+    box.style.setProperty('--r45plv', r2(plv) + 'px');
+    box._r45 = { cd: cd, pt: pt, pl: pl, plv: plv };
+    box._r42Hit = 24;   /* R42 근접 핸들 선택 반경 */
+
+    var hs = box.querySelectorAll('.h');
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i], dir = h.dataset.dir;
+      if (dir === 'n' || dir === 's') h.style.display = showNS ? '' : 'none';
+      else if (dir === 'e' || dir === 'w') h.style.display = showEW ? '' : 'none';
+      else h.style.display = '';
+    }
+  }
+
+  var _r45UpdateSelBox = window.updateSelBox;
+  window.updateSelBox = function () {
+    var r = _r45UpdateSelBox.apply(this, arguments);
+    try {
+      var el = selEl();
+      if (el && S.sel && !S.editing) r45StyleSelBox(el);
+      else { var b = Q('#selBox'); if (b) b.classList.remove('r45text'); }
+    } catch (e) {}
+    return r;
+  };
+
+  /* --- 리사이즈 (텍스트): R42 로직 + 바깥 여백 보정 --- */
+  function applySize(el, st, ns) {
+    el.size = ns;
+    el._lsEm = st.lsEm;
+    var px = Math.round(st.lsEm * ns * 10) / 10;
+    el.ls = px;
+    el._lsSize = ns; el._lsRaw = px;
+    if (el.runs && el.runs.length && st.runs) {
+      var ratio = ns / (st.size || 32);
+      for (var i = 0; i < el.runs.length && i < st.runs.length; i++) {
+        var run = el.runs[i], o = st.runs[i];
+        if (o.sz != null) run.sz = Math.round(o.sz * ratio * 10) / 10;
+        if (o.ls != null) run.ls = Math.round(o.ls * ratio * 10) / 10;
+      }
+    }
+  }
+  function geomFromAnchor(el, d, st, dir, newW, newH) {
+    var rad = (st.rot || 0) * Math.PI / 180;
+    var cos = Math.cos(rad), sin = Math.sin(rad);
+    var hasW = dir.indexOf('w') > -1, hasN = dir.indexOf('n') > -1;
+    var aX, aY, bX, bY;
+    if (dir.length === 2) {
+      aX = hasW ? st.w / 2 : -st.w / 2;
+      aY = hasN ? st.h / 2 : -st.h / 2;
+      bX = hasW ? newW / 2 : -newW / 2;
+      bY = hasN ? newH / 2 : -newH / 2;
+    } else if (dir === 'n' || dir === 's') {
+      aY = hasN ? st.h / 2 : -st.h / 2;
+      bY = hasN ? newH / 2 : -newH / 2;
+      var al = el.align || 'left';
+      var k = al === 'center' ? 0 : (al === 'right' ? 0.5 : -0.5);
+      aX = k * st.w; bX = k * newW;
+    } else if (dir === 'e') {
+      aX = -st.w / 2; aY = 0; bX = -newW / 2; bY = 0;
+    } else {
+      aX = st.w / 2; aY = 0; bX = newW / 2; bY = 0;
+    }
+    var axw = d.cx + aX * cos - aY * sin;
+    var ayw = d.cy + aX * sin + aY * cos;
+    var ncx = axw - (bX * cos - bY * sin);
+    var ncy = ayw - (bX * sin + bY * cos);
+    el.w = r2(newW);
+    el.h = r2(newH);
+    el.x = r2(ncx - newW / 2);
+    el.y = r2(ncy - newH / 2);
+  }
+  function mb(el, mode, widthPx) { return window.__R42.measureBox(el, mode, widthPx); }
+  function tw(el) { return window.__R42.tightWidth(el); }
+
+  var _r45PrevResize = window.doResize;
+  window.doResize = function (p) {
+    var d = G && G.drag;
+    var el = d ? findEl(d.id) : null;
+    if (!el || !d.dir || el.type !== 'text' || (el.curve && el.curve.on)) {
+      return _r45PrevResize.apply(this, arguments);
+    }
+    if (!d.pushed) { pushHistory(); d.pushed = true; G.moved = true; }
+    var st = d._r42st;
+    if (!st) {
+      try { R39_LS_EM(el); } catch (e) {}
+      st = d._r42st = {
+        size: el.size || 32, w: el.w, h: el.h, rot: el.rot || 0,
+        autow: el.autow === true,
+        lsEm: (el._lsEm != null ? el._lsEm : ((el.ls || 0) / (el.size || 32))),
+        runs: (el.runs || []).map(function (r) { return { sz: r.sz, ls: r.ls }; }),
+        pad: PAD / (S.zoom || 1)
+      };
+    }
+    var dir = d.dir;
+    var rad = (st.rot || 0) * Math.PI / 180;
+    var pt = pagePoint({ clientX: p.x, clientY: p.y });
+    var vx = pt.x - d.cx, vy = pt.y - d.cy;
+    var lx = vx * Math.cos(-rad) - vy * Math.sin(-rad);
+    var ly = vx * Math.sin(-rad) + vy * Math.cos(-rad);
+    /* 손가락이 잡은 것은 '바깥으로 5px 키운 프레임'의 모서리/알약 → 박스 기준으로 되돌린다 */
+    var sx = dir.indexOf('e') > -1 ? 1 : (dir.indexOf('w') > -1 ? -1 : 0);
+    var sy = dir.indexOf('s') > -1 ? 1 : (dir.indexOf('n') > -1 ? -1 : 0);
+    var ax = lx - sx * st.pad, ay = ly - sy * st.pad;
+    var left = -st.w / 2, top = -st.h / 2, right = st.w / 2, bottom = st.h / 2;
+    if (dir.indexOf('e') > -1) right = ax;
+    if (dir.indexOf('w') > -1) left = ax;
+    if (dir.indexOf('s') > -1) bottom = ay;
+    if (dir.indexOf('n') > -1) top = ay;
+    var corner = dir.length === 2;
+    var ns = st.size, newW = st.w, newH = st.h;
+    if (corner) {
+      var d0 = Math.hypot(st.w / 2, st.h / 2);
+      var d1 = Math.hypot(ax, ay);
+      var sc = (d0 > 0 && isFinite(d1)) ? d1 / d0 : 1;
+      if (!(sc > 0.02)) sc = 0.02;
+      ns = cl(r1(st.size * sc), MIN_SIZE, MAX_SIZE);
+      applySize(el, st, ns);
+      if (st.autow) {
+        newW = tw(el);
+        newH = Math.max(4, Math.ceil(mb(el, 'wrap', newW).h));
+      } else {
+        newW = Math.max(MIN_W, st.w * sc);
+        newH = Math.max(4, Math.ceil(mb(el, 'wrap', newW).h));
+      }
+    } else if (dir === 'n' || dir === 's') {
+      var nh2 = Math.max(4, bottom - top);
+      var sc2 = st.h > 0 ? nh2 / st.h : 1;
+      ns = cl(r1(st.size * sc2), MIN_SIZE, MAX_SIZE);
+      applySize(el, st, ns);
+      if (st.autow) {
+        newW = tw(el);
+        newH = Math.max(4, Math.ceil(mb(el, 'wrap', newW).h));
+      } else {
+        newW = st.w;
+        newH = Math.max(4, Math.ceil(mb(el, 'wrap', newW).h));
+      }
+    } else {
+      newW = Math.max(MIN_W, right - left);
+      newH = Math.max(4, Math.ceil(mb(el, 'wrap', newW).h));
+      el.autow = false;
+    }
+    geomFromAnchor(el, d, st, dir, newW, newH);
+    var node = Q('#pageEl [data-id="' + el.id + '"]');
+    if (node) {
+      try { if (window.r33SyncElNode) window.r33SyncElNode(node, el); } catch (e) {}
+      try { if (window.syncElBox) window.syncElBox(node, el); } catch (e) {}
+      var oh = Math.round(node.offsetHeight);
+      if (oh > 0 && Math.abs(oh - newH) > 0.5 && Math.abs(oh - newH) <= 8) {
+        newH = oh;
+        geomFromAnchor(el, d, st, dir, newW, newH);
+        try { if (window.syncElBox) window.syncElBox(node, el); } catch (e) {}
+      }
+    }
+    try { hudAtSel(Math.round(el.w) + ' × ' + Math.round(el.h) + ' · ' + Math.round(ns) + 'pt', -14); } catch (e) {}
+    try { updateSelBox(); } catch (e) {}
+  };
+
+  R45.r45StyleSelBox = r45StyleSelBox;
+})();
+</script>
+
+
+<style id="r45-textui-css">
+/* ============================================================================
+   R45 Part2 · 2026-12-26 — 캔바 모바일 텍스트 편집 UI 통일 (순백+차콜 모노톤)
+   ============================================================================ */
+/* CXV 시트 내부의 보라/파랑 강조 → 차콜 모노톤 */
+#cxSheet, #cxCard, #cxPop, #cxKb, #cxWrap{
+  --cx-purple:#111111; --cx-blue:#111111; --cx-ink:#111111; --cx-ink2:#4B5563;
+  --cx-line:#EDEFF2; --cx-line2:#E3E6EA; --cx-card:#FFFFFF;
+}
+#cxSheet .cxstitle{ color:#111111 !important; }
+#cxSheet .cxrowitem.on{ color:#111111 !important; font-weight:700; }
+#cxSheet .cxfb.on{ background:#111111 !important; color:#FFFFFF !important; }
+#cxSheet .cxseg{ background:#F4F4F5 !important; }
+#cxSheet .cxseg button.on{ background:#FFFFFF !important; color:#111111 !important; box-shadow:0 0 0 1.5px #111111 inset !important; }
+#cxSheet .cxsw.on{ box-shadow:0 0 0 2px #FFFFFF, 0 0 0 3.5px #111111, inset 0 0 0 1px rgba(16,24,40,.05) !important; }
+#cxSheet .cxfrow .cfr-name{ color:#111111 !important; }
+#cxSheet .cxfrow.on .cfr-name{ font-weight:700; }
+#cxSheet .cxsbtn{ color:#111111 !important; }
+#cxSheet .cri-chev{ color:#9CA3AF; }
+
+/* 글자 크기 시트 — − 값 + */
+.r45sizeRow{ display:flex; align-items:center; justify-content:center; gap:14px; padding:16px 0 6px; }
+.r45step{ width:52px; height:52px; border-radius:50%; background:#F6F6F7; box-shadow:inset 0 0 0 1px #E5E7EB; color:#111111; display:grid; place-items:center; }
+.r45step svg{ width:24px; height:24px; }
+.r45step:active{ background:#E5E7EB; }
+.r45sizeIn{ width:104px; height:52px; text-align:center; font-size:26px; font-weight:800; letter-spacing:-.03em; border:0; background:transparent; color:#111111; border-radius:14px; box-shadow:inset 0 0 0 1px #E5E7EB; }
+.r45sizeIn::-webkit-outer-spin-button, .r45sizeIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.r45sizeIn{ -moz-appearance:textfield; appearance:textfield; }
+.r45hint{ font-size:12.5px; font-weight:500; color:#6B7280; line-height:1.55; text-align:center; margin:8px 4px 4px; word-break:keep-all; }
+#cxSheet .cxslider{ margin:10px 2px 14px; }
+#cxSheet .cxslider-h b{ font-variant-numeric:tabular-nums; color:#111111 !important; }
+
+/* 효과 시트 — 캔바식 그룹(스타일 · 색 · 모양) */
+.r45fxH{ margin:14px 2px 8px; font-size:13px; font-weight:700; letter-spacing:-.02em; color:#111111; }
+.r45fxH:first-child{ margin-top:2px; }
+.r45fxGrid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:2px; }
+.r45fxGrid .r39FxCard{ min-height:84px !important; width:100%; }
+.r45fxSecT{ margin:16px 2px 8px; font-size:13px; font-weight:700; color:#111111; letter-spacing:-.02em; }
+.r45fxSecT small{ font-size:11.5px; font-weight:600; color:#6B7280; margin-left:6px; }
+.r45fxSw{ margin:0 0 4px; }
+.r45fxSw .cxgrid{ justify-items:start; }
+
+/* 투명도 시트 — 겹친 부분 뚫기 스위치 */
+.r45koRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 2px 4px; border-top:1px solid #EDEFF2; margin-top:6px; }
+.r45koRow b{ display:block; font-size:14px; font-weight:600; color:#111111; letter-spacing:-.01em; }
+.r45koRow .r45koHint{ display:block; margin-top:3px; font-size:12px; font-weight:500; color:#6B7280; line-height:1.5; word-break:keep-all; }
+
+/* 색상 시트 — 현재 색 + 직접 고르기 */
+.r45colorTop{ display:flex; align-items:center; gap:12px; padding:4px 2px 12px; }
+.r45curSw{ width:46px; height:46px; border-radius:12px; box-shadow:inset 0 0 0 1px rgba(16,24,40,.10); flex:none; }
+.r45curHex{ flex:1; font-size:15px; font-weight:700; letter-spacing:.01em; color:#111111; font-variant-numeric:tabular-nums; }
+.r45pickBtn{ height:44px; padding:0 16px; border-radius:12px; background:#111111; color:#FFFFFF; font-size:13.5px; font-weight:700; letter-spacing:-.02em; flex:none; }
+.r45pickBtn:active{ background:#000000; }
+.r45secH{ display:flex; align-items:center; justify-content:space-between; margin:14px 2px 8px; }
+.r45secH h4{ margin:0; font-size:13px; font-weight:700; letter-spacing:-.02em; color:#111111; }
+.r45secH button{ font-size:12.5px; font-weight:600; color:#4B5563; }
+#cxSheet .cxgrid{ grid-template-columns:repeat(7, minmax(0,1fr)); gap:10px 8px; justify-items:center; }
+#cxSheet .cxgrid .cxsw{ width:38px; height:38px; }
+.r45trRow{ display:flex; align-items:center; gap:10px; padding:10px 2px 2px; }
+.r45trChip{ height:40px; padding:0 14px; border-radius:999px; box-shadow:inset 0 0 0 1px #E5E7EB; font-size:13px; font-weight:600; color:#111111; }
+</style>
+
+<script id="r45-textui-js">
+/* ============================================================================
+   R45 Part2 · 2026-12-26 — 캔바 모바일 텍스트 편집 기준으로 하단 에딧 바 순서와
+   각 설정 시트(글자 크기·색상·서식·정렬·목록·간격·효과·투명도 등)를 통일.
+   기존 기능(runs 부분 서식, cutout 겹친 부분 뚫기, 커스텀 글꼴, 키보드 편집 바) 유지.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.__R45T) return;
+  window.__R45T = { ver: 1 };
+  var doc = document;
+  function Q(s, r) { try { return (r || doc).querySelector(s); } catch (e) { return null; } }
+  function QA(s, r) { try { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); } catch (e) { return []; } }
+  function cl(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function cxapi() { return window.__cx; }
+  function curText() { try { var el = selEl(); return (el && el.type === 'text') ? el : null; } catch (e) { return null; } }
+  function closeIcon() { return ic('close', 'ico'); }
+  function repaintAll() { try { renderAll(); } catch (e) {} try { scheduleSave(); } catch (e) {} }
+  function sheetOpen(kind) { var c = cxapi(); return !!(c && c.CX && c.CX.sheet && c.CX.sheet.kind === kind); }
+  function setRangeP(r) {
+    var mn = parseFloat(r.min || 0), mx = parseFloat(r.max || 100), v = parseFloat(r.value);
+    var p = mx > mn ? ((v - mn) / (mx - mn)) * 100 : 0;
+    r.style.setProperty('--p', cl(isFinite(p) ? p : 0, 0, 100) + '%');
+  }
+  function histRange(inp, onVal) {
+    var pushed = false, dragIdx = -1;
+    var settle = function () {
+      if (!pushed) return;
+      pushed = false;
+      try {
+        var h = S.history;
+        if (dragIdx >= 0 && h && h.stack) {
+          var base = dragIdx; dragIdx = -1;
+          var snap = snapshot(), prev = h.stack[base];
+          h.stack = h.stack.slice(0, base + 1);
+          if (!prev || JSON.stringify(prev) !== JSON.stringify(snap)) { h.stack.push(snap); h.idx = h.stack.length - 1; } else { h.idx = base; }
+          updateUndoUI();
+        }
+      } catch (e) {}
+      try { scheduleSave(); } catch (e) {}
+    };
+    inp.addEventListener('input', function () {
+      if (!pushed) { try { dragIdx = S.history.idx; } catch (e) {} try { pushHistory(); } catch (e) {} pushed = true; }
+      setRangeP(inp);
+      onVal(parseFloat(inp.value));
+    });
+    inp.addEventListener('change', function () { setRangeP(inp); onVal(parseFloat(inp.value)); settle(); });
+    inp.addEventListener('pointerup', settle);
+    inp.addEventListener('touchend', settle, { passive: true });
+  }
+  function toggleSheet(kind, build) {
+    var c = cxapi(); if (!c) return;
+    if (sheetOpen(kind)) { c.closeSheet(); return; }
+    var el = curText(); if (!el) return;
+    if (el.locked) { try { toast('잠긴 요소예요 · 레이어에서 잠금을 풀면 고칠 수 있어요'); } catch (e) {} return; }
+    try { if (c.CX) c.CX.tool = null; } catch (e) {}
+    c.openSheet(build(el));
+  }
+  function afterSheetClick(s, sel, fn) {
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest(sel);
+      if (!b) return;
+      setTimeout(function () { try { fn(b, s); } catch (err) {} }, 0);
+    });
+  }
+
+  /* ------------------------------------------------------------------ 글자 크기 */
+  ACTIONS.r45size = function () {
+    toggleSheet('r45size', function (el) {
+      var v = Math.round(el.size || 32);
+      return {
+        kind: 'r45size', title: '글자 크기', left: closeIcon(),
+        body:
+          '<div class="r45sizeRow">' +
+            '<button type="button" class="r45step" data-r45sz="-1" aria-label="글자 크기 줄이기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5.4 12h13.2"/></svg></button>' +
+            '<input class="r45sizeIn" id="r45SizeIn" type="number" inputmode="numeric" min="6" max="400" value="' + v + '" aria-label="글자 크기">' +
+            '<button type="button" class="r45step" data-r45sz="1" aria-label="글자 크기 늘리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5.4 12h13.2M12 5.4v13.2"/></svg></button>' +
+          '</div>' +
+          '<div class="cxslider" style="margin-top:8px"><input class="cxrng" id="r45SizeR" type="range" min="8" max="320" step="1" value="' + v + '" aria-label="글자 크기 슬라이더"></div>' +
+          '<div class="r45hint">글자 크기를 바꾸면 텍스트 상자도 글자에 맞춰 함께 커지거나 작아져요.</div>',
+        onMount: function (s) {
+          var r = Q('#r45SizeR', s), n = Q('#r45SizeIn', s);
+          setRangeP(r);
+          var applySize = function (val) {
+            var t = curText(); if (!t) return;
+            t.size = cl(Math.round(val), 6, 400);
+            if (t.curve && t.curve.on) t.h = curveHeight(t);
+            r.value = cl(t.size, 8, 320); n.value = t.size; setRangeP(r);
+            repaintAll();
+          };
+          QA('[data-r45sz]', s).forEach(function (b) {
+            b.addEventListener('click', function () {
+              var t = curText(); if (!t) return;
+              pushHistory();
+              applySize((t.size || 32) + parseFloat(b.dataset.r45sz) * 1);
+              try { haptic(4); } catch (e) {}
+            });
+          });
+          histRange(r, function (v) { applySize(v); });
+          n.addEventListener('change', function () {
+            var val = parseFloat(n.value);
+            var t = curText(); if (!t) return;
+            if (!isFinite(val)) { n.value = Math.round(t.size); return; }
+            pushHistory(); applySize(val);
+          });
+        }
+      };
+    });
+  };
+
+  /* ------------------------------------------------------------------ 간격 */
+  ACTIONS.r45spacing = function () {
+    toggleSheet('r45spacing', function (el) {
+      var ls = el.ls || 0, lh = el.lh || 1.3;
+      return {
+        kind: 'r45spacing', title: '간격', left: closeIcon(),
+        body:
+          '<div class="cxslider"><div class="cxslider-h"><span>글자 간격</span><b data-r45v="ls">' + (Math.round(ls * 10) / 10) + '</b></div>' +
+            '<input class="cxrng" type="range" data-r45s="ls" min="-20" max="40" step="0.1" value="' + ls + '" aria-label="글자 간격"></div>' +
+          '<div class="cxslider"><div class="cxslider-h"><span>줄 간격</span><b data-r45v="lh">' + (Math.round(lh * 100) / 100) + '</b></div>' +
+            '<input class="cxrng" type="range" data-r45s="lh" min="0.7" max="2.6" step="0.01" value="' + lh + '" aria-label="줄 간격"></div>' +
+          '<div class="cxlist">' +
+            '<button type="button" class="cxrowitem" data-r45="fitbox"><span class="cri-ico">' + ic('position', 'ico') + '</span><span class="cri-t">텍스트 상자에 맞추기</span></button>' +
+          '</div>',
+        onMount: function (s) {
+          QA('input[data-r45s]', s).forEach(function (r) {
+            var k = r.dataset.r45s;
+            setRangeP(r);
+            histRange(r, function (v) {
+              var t = curText(); if (!t) return;
+              if (k === 'ls') {
+                t.ls = cl(v, -20, 40);
+                t._lsSize = t.size; t._lsRaw = t.ls; t._lsEm = (t.ls || 0) / (t.size || 32);
+              } else t.lh = cl(v, 0.7, 2.6);
+              var lb = Q('[data-r45v="' + k + '"]', s);
+              if (lb) lb.textContent = k === 'ls' ? String(Math.round(t.ls * 10) / 10) : String(Math.round(t.lh * 100) / 100);
+              if (S.editing) {
+                var n = Q('#pageEl [data-id="' + t.id + '"]');
+                if (n) { n.style.letterSpacing = R39_LS_CSS(t); n.style.lineHeight = t.lh; }
+                try { updateSelBox(); } catch (e) {}
+              } else repaintAll();
+            });
+          });
+          var fb = Q('[data-r45="fitbox"]', s);
+          if (fb) fb.addEventListener('click', function () {
+            var c = cxapi(); if (!c) return;
+            try { c.handle('act', 'fitbox'); } catch (e) {}
+            c.closeSheet(); repaintAll();
+          });
+        }
+      };
+    });
+  };
+
+  /* ------------------------------------------------------------------ 정렬 */
+  function justifyIco() {
+    return '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4.4 6h15.2M4.4 10h15.2M4.4 14h15.2M4.4 18h15.2"/></svg>';
+  }
+  ACTIONS.r45align = function () {
+    toggleSheet('r45align', function (el) {
+      var cur = el.align || 'left';
+      var opts = [
+        ['left', '왼쪽 정렬', ic('alignLeft', 'ico-sm')],
+        ['center', '가운데 정렬', ic('alignCenter', 'ico-sm')],
+        ['right', '오른쪽 정렬', ic('alignRight', 'ico-sm')],
+        ['justify', '양쪽 맞춤', justifyIco()]
+      ];
+      return {
+        kind: 'r45align', title: '정렬', left: closeIcon(),
+        body: '<div class="cxlist">' + opts.map(function (o) {
+          var on = cur === o[0];
+          return '<button type="button" class="cxrowitem r45al' + (on ? ' on' : '') + '" data-cx="fmt" data-cv="align-' + o[0] + '">' +
+            '<span class="cri-ico">' + o[2] + '</span><span class="cri-t">' + o[1] + '</span>' + (on ? '<span class="cri-s">적용됨</span>' : '') + '</button>';
+        }).join('') + '</div>',
+        onMount: function (s) {
+          afterSheetClick(s, '[data-cx="fmt"]', function () {
+            var t = curText(); if (!t) return;
+            QA('.r45al', s).forEach(function (x) {
+              var on = x.dataset.cv === 'align-' + (t.align || 'left');
+              x.classList.toggle('on', on);
+              var cs = Q('.cri-s', x);
+              if (on && !cs) { var sp = doc.createElement('span'); sp.className = 'cri-s'; sp.textContent = '적용됨'; x.appendChild(sp); }
+              else if (!on && cs) cs.remove();
+            });
+          });
+        }
+      };
+    });
+  };
+
+  /* ------------------------------------------------------------------ 목록 */
+  function listRowIco(kind) {
+    if (kind === 'numbers') return '<span style="font-size:13px;font-weight:700">1.</span>';
+    return '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 6.4h11M9 12h11M9 17.6h11"/><circle cx="4.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.6" r="1.15" fill="currentColor" stroke="none"/></svg>';
+  }
+  function stripListText(el) {
+    var lines = String(el.text || '').split('\n');
+    el.text = lines.map(function (l) { return l.replace(/^•\s/, '').replace(/^\d+\.\s/, ''); }).join('\n');
+    try { if (el.runs && el.runs.length) el.runs = null; } catch (e) {}
+  }
+  ACTIONS.r45list = function () {
+    toggleSheet('r45list', function (el) {
+      return {
+        kind: 'r45list', title: '목록', left: closeIcon(),
+        body: '<div class="cxlist">' +
+          '<button type="button" class="cxrowitem" data-cx="fmt" data-cv="bullets"><span class="cri-ico">' + listRowIco('bullets') + '</span><span class="cri-t">글머리 기호 목록</span></button>' +
+          '<button type="button" class="cxrowitem" data-cx="fmt" data-cv="numbers"><span class="cri-ico">' + listRowIco('numbers') + '</span><span class="cri-t">번호 매기기 목록</span></button>' +
+          '<button type="button" class="cxrowitem" data-r45none="1"><span class="cri-ico">' + ic('close', 'ico-sm') + '</span><span class="cri-t">목록 없음</span></button>' +
+          '</div>',
+        onMount: function (s) {
+          var nb = Q('[data-r45none]', s);
+          if (nb) nb.addEventListener('click', function () {
+            var t = curText(); if (!t) return;
+            pushHistory(); stripListText(t); repaintAll();
+            try { haptic(6); } catch (e) {}
+          });
+        }
+      };
+    });
+  };
+
+  /* ------------------------------------------------------------------ 색상 */
+  var R45_COLORS = [
+    '#000000', '#111111', '#3A3A3C', '#6C6C70', '#AEAEB2', '#D1D1D6', '#FFFFFF',
+    '#7F1D1D', '#DC2626', '#F87171', '#F59E0B', '#FBBF24', '#FDE68A', '#FFF7D6',
+    '#14532D', '#16A34A', '#4ADE80', '#0E7490', '#0EA5E9', '#7DD3FC', '#E0F2FE',
+    '#1E3A8A', '#1D4ED8', '#2563EB', '#93C5FD', '#C2185B', '#F472B6', '#FCE7F3',
+    '#78350F', '#B45309', '#D97706', '#0F766E', '#0D9488', '#2DD4BF', '#CCFBF1'
+  ];
+  function swGrid(list, cur) {
+    var cu = String(cur || '').toUpperCase();
+    return '<div class="cxgrid">' + list.map(function (c) {
+      var on = String(c).toUpperCase() === cu;
+      return '<button type="button" class="cxsw' + (on ? ' on' : '') + '" data-cx="setcolor" data-cv="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>';
+    }).join('') + '</div>';
+  }
+  ACTIONS.r45color = function () {
+    toggleSheet('color', function (el) {
+      var cur = el.color || '#000000';
+      var dc = []; try { dc = docColors() || []; } catch (e) {}
+      dc = dc.filter(function (c) { return c && String(c).toLowerCase().indexOf('rgba') !== 0; }).slice(0, 21);
+      var rec = []; try { if (typeof RECENT !== 'undefined' && RECENT && RECENT.length) rec = RECENT.filter(function (c) { return c && String(c).toLowerCase().indexOf('rgba') !== 0; }).slice(0, 14); } catch (e) {}
+      var bc = []; try { bc = (S.brand && S.brand.colors || []).map(function (x) { return x.hex; }).filter(Boolean).slice(0, 14); } catch (e) {}
+      var cname = ''; try { cname = (cur.toUpperCase() === '#000000') ? '검은색' : cur.toUpperCase(); } catch (e) {}
+      var h = '';
+      h += '<div class="r45colorTop">' +
+        '<span class="r45curSw" style="background:' + esc(cur) + '"></span>' +
+        '<span class="r45curHex">' + esc(String(cur).toUpperCase()) + '</span>' +
+        '<button type="button" class="r45pickBtn" data-cx="act" data-ca="colorpicker">직접 고르기</button>' +
+        '</div>';
+      if (rec.length) h += '<div class="r45secH"><h4>최근 사용</h4></div>' + swGrid(rec, cur);
+      if (dc.length) h += '<div class="r45secH"><h4>이 디자인 색상</h4></div>' + swGrid(dc, cur);
+      if (bc.length) h += '<div class="r45secH"><h4>브랜드 키트</h4></div>' + swGrid(bc, cur);
+      h += '<div class="r45secH"><h4>기본 색상</h4></div>' + swGrid(R45_COLORS, cur);
+      h += '<div class="r45trRow"><button type="button" class="r45trChip" data-cx="setcolor" data-cv="rgba(0,0,0,0)">투명</button></div>';
+      return {
+        kind: 'color', title: '텍스트 색상', sub: cname, left: closeIcon(),
+        body: h,
+        onMount: function (s) {
+          afterSheetClick(s, '[data-cx="setcolor"]', function () {
+            var t = curText(); if (!t) return;
+            var sub = Q('.cxssub', s); if (sub) sub.textContent = (String(t.color || '').toUpperCase() === '#000000') ? '검은색' : String(t.color || '').toUpperCase();
+            var sw = Q('.r45curSw', s); if (sw) sw.style.background = t.color || '#000';
+            var hx = Q('.r45curHex', s); if (hx) hx.textContent = String(t.color || '').toUpperCase();
+            var rg = Q('.r45curSw', s); if (rg) rg.style.background = (t.color === 'rgba(0,0,0,0)' ? 'repeating-conic-gradient(#E5E7EB 0 25%, #fff 0 50%) 50%/10px 10px' : (t.color || '#000'));
+          });
+        }
+      };
+    });
+  };
+  ACTIONS.r45colorpick = function () { /* placeholder */ };
+
+  /* ------------------------------------------------------------------ 효과 (캔바 그룹) */
+  var R45_FX_GROUPS = [
+    ['스타일', [['none', '없음'], ['shadow', '그림자'], ['lift', '들뜸'], ['echo', '메아리'], ['outline', '외곽선'], ['box', '배경'], ['splice', '겹침']]],
+    ['색', [['hollow', '속이 빈 글씨'], ['glitch', '글리치'], ['neon', '네온']]],
+    ['모양', [['curve', '곡선']]]
+  ];
+  function r45fxActive(el) {
+    if (el.tfx) return el.tfx;
+    if (el.curve && el.curve.on) return 'curve';
+    if (el.box && el.box.on) return 'box';
+    if (el.glow && el.glow.on) return 'neon';
+    if (el.outline && el.outline.on) return 'outline';
+    if (el.shadow && el.shadow.on) return 'shadow';
+    return 'none';
+  }
+  function fxSlider(label, path, val, min, max, step, shown) {
+    return '<div class="cxslider"><div class="cxslider-h"><span>' + label + '</span><b data-r45fv="' + path + '">' + shown + '</b></div>' +
+      '<input class="cxrng" type="range" data-r45fxp="' + path + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + label + '"></div>';
+  }
+  function applyFxPath(el, path, v) {
+    if (path === 'opacity') { el.opacity = cl(v / 100, 0.01, 1); return; }
+    if (path === 'shadow.dist') { var sg = shadowDistAng(el); var a = (sg.ang || 0) * Math.PI / 180; el.shadow = el.shadow || {}; el.shadow.x = Math.round(v * Math.cos(a) * 100) / 100; el.shadow.y = Math.round(v * Math.sin(a) * 100) / 100; return; }
+    if (path === 'shadow.ang') { var sg2 = shadowDistAng(el); var a2 = v * Math.PI / 180; el.shadow = el.shadow || {}; el.shadow.x = Math.round((sg2.dist || 0) * Math.cos(a2) * 100) / 100; el.shadow.y = Math.round((sg2.dist || 0) * Math.sin(a2) * 100) / 100; return; }
+    if (path === 'shadow.alpha') { el.shadow = el.shadow || {}; el.shadow.color = withAlpha(shadowColorOf(el), v / 100); return; }
+    if (path === 'curve.amt') { el.curve = el.curve || { on: true, amt: 60 }; el.curve.on = v !== 0; el.curve.amt = v; el.h = curveHeight(el); return; }
+    setPath(el, path, v);
+  }
+  function buildFxSheet(el) {
+    var act = r45fxActive(el);
+    var sh = el.shadow || {}, gl = el.glow || {}, ol = el.outline || {}, bx = el.box || {};
+    var h = '';
+    R45_FX_GROUPS.forEach(function (g) {
+      h += '<div class="r45fxH">' + g[0] + '</div><div class="r45fxGrid">' + g[1].map(function (p) {
+        return '<button type="button" class="r39FxCard r45fxT' + (act === p[0] ? ' on' : '') + '" data-r45fx="' + p[0] + '" aria-label="' + p[1] + '">' +
+          '<span class="r39FxArt fx-' + p[0] + '">가</span><b>' + p[1] + '</b></button>';
+      }).join('') + '</div>';
+    });
+    var dl = '';
+    if (sh.on) {
+      var sg = { dist: 0, ang: 0 }; try { sg = shadowDistAng(el); } catch (e) {}
+      var al = 35; try { al = shadowAlphaOf(el); } catch (e) {}
+      dl += fxSlider('강도', 'shadow.blur', Math.round(sh.blur || 0), 0, 60, 1, Math.round(sh.blur || 0)) +
+        fxSlider('거리', 'shadow.dist', Math.round(sg.dist || 0), 0, 80, 1, Math.round(sg.dist || 0)) +
+        fxSlider('방향', 'shadow.ang', Math.round(sg.ang || 0), 0, 360, 1, Math.round(sg.ang || 0) + '°') +
+        fxSlider('진하기', 'shadow.alpha', Math.round(al), 0, 100, 1, Math.round(al) + '%');
+    }
+    if (gl.on) dl += fxSlider('네온 발광', 'glow.blur', Math.round(gl.blur || 22), 2, 60, 1, Math.round(gl.blur || 22));
+    if (ol.on) dl += fxSlider('외곽선 굵기', 'outline.width', ol.width || 3, 0, 24, 0.5, ol.width || 3);
+    if (bx.on) dl += fxSlider('박스 여백', 'box.pad', bx.pad || 18, 0, 80, 1, bx.pad || 18) + fxSlider('박스 둥글기', 'box.radius', bx.radius || 16, 0, 80, 1, bx.radius || 16);
+    if (el.curve && el.curve.on) dl += fxSlider('곡률', 'curve.amt', el.curve.amt || 60, -100, 100, 1, Math.round(el.curve.amt || 60) + '%');
+    var op = Math.round((el.opacity == null ? 1 : el.opacity) * 100);
+    dl += fxSlider('투명도', 'opacity', op, 10, 100, 1, op + '%');
+    h += '<div class="r45fxSecT">세부 조절<small>' + (act === 'none' ? '효과를 고르면 조절할 수 있어요' : '드래그로 미리보기') + '</small></div>' + dl;
+    if (act !== 'none') {
+      h += '<div class="r45fxSecT">효과 색상</div><div class="cxgrid r45fxSw">' +
+        ['#000000', '#111111', '#5A5A5A', '#AEAEB2', '#FFFFFF', '#DC2626', '#F59E0B', '#16A34A', '#0EA5E9', '#2563EB', '#0D9488'].map(function (c) {
+          return '<button type="button" class="cxsw" data-cx="fxcolor" data-cv="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>';
+        }).join('') + '</div>';
+    }
+    return h;
+  }
+  ACTIONS.r45fx = function () {
+    var c = cxapi(); if (!c) return;
+    if (sheetOpen('r45fx')) { c.closeSheet(); return; }
+    var el = curText(); if (!el) return;
+    var mount = function (s) {
+      QA('[data-r45fx]', s).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = curText(); if (!t) return;
+          try { ACTIONS.r39tfx(b.dataset.r45fx); } catch (e) {}
+          var t2 = curText();
+          c.openSheet({ kind: 'r45fx', title: '효과', left: closeIcon(), body: buildFxSheet(t2), onMount: mount });
+          try { haptic(6); } catch (e) {}
+        });
+      });
+      QA('input[data-r45fxp]', s).forEach(function (r) {
+        var path = r.dataset.r45fxp;
+        setRangeP(r);
+        histRange(r, function (v) {
+          var t = curText(); if (!t) return;
+          applyFxPath(t, path, v);
+          var lb = Q('[data-r45fv="' + path + '"]', s);
+          if (lb) {
+            if (path === 'shadow.ang') lb.textContent = Math.round(v) + '°';
+            else if (path === 'shadow.alpha') lb.textContent = Math.round(v) + '%';
+            else if (path === 'curve.amt') lb.textContent = Math.round(v) + '%';
+            else if (path === 'opacity') lb.textContent = Math.round(v) + '%';
+            else lb.textContent = String(Math.round(v * 10) / 10);
+          }
+          repaintAll();
+        });
+      });
+    };
+    c.openSheet({ kind: 'r45fx', title: '효과', left: closeIcon(), body: buildFxSheet(el), onMount: mount });
+  };
+
+  /* ------------------------------------------------------------------ 투명도 (+ 겹친 부분 뚫기) */
+  ACTIONS.r45opacity = function () {
+    toggleSheet('r45opacity', function (el) {
+      var v = Math.round((el.opacity == null ? 1 : el.opacity) * 100);
+      return {
+        kind: 'r45opacity', title: '투명도', left: closeIcon(),
+        body:
+          '<div class="cxslider"><div class="cxslider-h"><span>투명도</span><b data-r45v="op">' + v + '%</b></div>' +
+          '<input class="cxrng" type="range" data-r45op="1" min="1" max="100" step="1" value="' + v + '" aria-label="투명도"></div>' +
+          (el.type === 'text' ?
+            '<div class="r45koRow"><div><b>겹친 부분 뚫기</b><span class="r45koHint">켜면 투명한 부분 모양대로 아래 레이어를 지워요.</span></div>' +
+            '<div class="switch' + (el.cutout ? ' on' : '') + '" data-r43ko="1" role="switch" aria-checked="' + (el.cutout ? 'true' : 'false') + '" aria-label="겹친 부분 뚫기"></div></div>' : ''),
+        onMount: function (s) {
+          var r = Q('input[data-r45op]', s);
+          setRangeP(r);
+          histRange(r, function (v) {
+            var t = curText(); if (!t) return;
+            t.opacity = cl(v / 100, 0.01, 1);
+            var lb = Q('[data-r45v="op"]', s); if (lb) lb.textContent = Math.round(t.opacity * 100) + '%';
+            repaintAll();
+          });
+          afterSheetClick(s, '[data-r43ko]', function (b) {
+            var t = curText(); if (!t) return;
+            b.classList.toggle('on', !!t.cutout);
+            b.setAttribute('aria-checked', t.cutout ? 'true' : 'false');
+          });
+        }
+      };
+    });
+  };
+
+  /* ------------------------------------------------------------------ 글꼴 / 서식 / 텍스트 설정 */
+  ACTIONS.r45font = function () {
+    var c = cxapi(); if (!c) return;
+    if (sheetOpen('font')) { c.closeSheet(); return; }
+    try { c.handle('act', 'fontsheet'); } catch (e) {}
+  };
+  ACTIONS.r45format = function () {
+    var c = cxapi(); if (!c) return;
+    if (sheetOpen('format')) { c.closeSheet(); return; }
+    try { c.handle('act', 'format'); } catch (e) {}
+    try { var st = Q('#cxSheet .cxstitle'); if (st) st.textContent = '서식'; } catch (e) {}
+  };
+  ACTIONS.r45props = function () {
+    var c = cxapi(); if (!c) return;
+    try { c.closeSheet(); } catch (e) {}
+    try { ACTIONS.props('style'); } catch (e) {}
+  };
+
+  /* 키보드 위 편집 바: 간격 · 정렬 · 목록 → 같은 시트로 */
+  doc.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('[data-cx="kb"][data-ca]');
+    if (!t) return;
+    var ca = t.getAttribute('data-ca');
+    if (ca !== 'spacing' && ca !== 'align' && ca !== 'list') return;
+    e.preventDefault(); e.stopPropagation();
+    try {
+      if (ca === 'spacing') ACTIONS.r45spacing();
+      else if (ca === 'align') ACTIONS.r45align();
+      else if (ca === 'list') ACTIONS.r45list();
+    } catch (err) {}
+  }, true);
 })();
 </script>
 
