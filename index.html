@@ -13,7 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%238B3DFF'/%3E%3C/svg%3E">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light only">
+<style id="r44-force-light">:root,html,body{color-scheme:light only !important}</style>
 <style>
 /* ============================================================
    캔바 스튜디오 — Apple-style studio UI
@@ -54,7 +55,7 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root{
     --bg:#000000; --surface:#1C1C1E; --surface-2:#2C2C2E; --elevated:#1C1C1E;
     --ink:#FFFFFF; --ink-2:rgba(235,235,245,.7); --ink-3:rgba(235,235,245,.52);
@@ -106,7 +107,7 @@ svg{display:block;flex:none}
   border:.5px solid rgba(255,255,255,.7);
   box-shadow:inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 1px rgba(255,255,255,.3), 0 8px 28px rgba(0,0,0,.09);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   #topbar{
     background:linear-gradient(145deg, rgba(62,62,66,.66), rgba(36,36,38,.52));
     border-color:rgba(255,255,255,.14);
@@ -157,7 +158,7 @@ svg{display:block;flex:none}
   position:relative; flex:1; min-width:0; overflow:hidden; background:var(--bg);
   touch-action:none;
 }
-@media (prefers-color-scheme: light){
+@media all{
   #viewport{background-image:radial-gradient(120% 90% at 50% 0%, #FBFBFD 0%, #F2F2F7 55%, #ECECF1 100%)}
 }
 #stageWrap{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); will-change:transform; backface-visibility:hidden}
@@ -175,7 +176,7 @@ svg{display:block;flex:none}
     linear-gradient(45deg,#EBEBF0 25%,transparent 25%,transparent 75%,#EBEBF0 75%);
   background-size:16px 16px; background-position:0 0,8px 8px;
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   #pageEl.transparent{background-color:#2C2C2E;background-image:
     linear-gradient(45deg,#3A3A3C 25%,transparent 25%,transparent 75%,#3A3A3C 75%),
     linear-gradient(45deg,#3A3A3C 25%,transparent 25%,transparent 75%,#3A3A3C 75%)}
@@ -304,7 +305,7 @@ html[data-theme="dark"] #selBox .move{background:rgba(38,40,46,.96); color:#5AA7
   box-shadow:inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 1px rgba(255,255,255,.3), 0 8px 28px rgba(0,0,0,.09);
   overflow-x:auto; -webkit-overflow-scrolling:touch;
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   #dock{
     background:linear-gradient(145deg, rgba(62,62,66,.66), rgba(36,36,38,.52));
     border-color:rgba(255,255,255,.14);
@@ -327,7 +328,7 @@ html[data-theme="dark"] #selBox .move{background:rgba(38,40,46,.96); color:#5AA7
   background:rgba(255,255,255,.72);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 1px rgba(255,255,255,.5), 0 2px 8px rgba(0,0,0,.07);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   .dock-item.active .di-ico{background:rgba(255,255,255,.16); box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 2px 8px rgba(0,0,0,.4)}
 }
 
@@ -672,7 +673,7 @@ svg.ico, svg.ico-sm, svg.ico-xs{stroke-width:1.5}
   --bar-line:rgba(255,255,255,.72);
   --ink-soft:#2C2C31;
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root{
     --page:#0A0A0C; --page-2:#131316; --card:#18181B; --card-2:#202024;
     --hair:rgba(255,255,255,.09); --hair-2:rgba(255,255,255,.06);
@@ -1007,7 +1008,7 @@ html[data-theme="dark"] #tabbar{
   --spring:cubic-bezier(.25,1,.5,1);
   --sheet-spring:cubic-bezier(.32,.72,0,1);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root:not([data-theme="light"]){ --lg-bg:rgba(28,28,30,.72); --lg-bg-press:rgba(44,44,46,.82); --lg-line:rgba(255,255,255,.12);
          --lg-shadow:0 8px 32px rgba(0,0,0,.5), inset 0 1px 1.5px rgba(255,255,255,.12);
          --lg-shadow-press:0 4px 16px rgba(0,0,0,.6), inset 0 1px 2px rgba(255,255,255,.16); }
@@ -1126,7 +1127,7 @@ body.searching #pageDesign > .secTop{display:none}
   --card-sh:0 .5px 1px rgba(0,0,0,.035), 0 2px 6px rgba(16,24,40,.04), 0 12px 34px rgba(16,24,40,.05);
   --card-line:0 0 0 .7px var(--hair);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root:not([data-theme="light"]){
     --card-sh:0 .5px 1px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.35), 0 14px 38px rgba(0,0,0,.45);
   }
@@ -1204,7 +1205,7 @@ body{
   width:auto; max-width:100%; border-radius:14px; overflow:hidden;
   box-shadow:none;
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   .fmt .art{box-shadow:none}
 }
 .fmt .art-round{border-radius:50%; box-shadow:none}
@@ -1488,7 +1489,7 @@ html[data-theme="dark"] #moreCards .gcard{background:#1C1C1E}
 :root{ --line:#E1E2E7; --line-2:#ECEDF1; }
 html[data-theme="light"]{ --line:#E1E2E7; --line-2:#ECEDF1; }
 html[data-theme="dark"]{ --line:rgba(255,255,255,.14); --line-2:rgba(255,255,255,.09); }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root{ --line:rgba(255,255,255,.14); --line-2:rgba(255,255,255,.09); }
 }
 
@@ -1720,7 +1721,7 @@ html[data-theme="dark"] #tabbar{background:#0E0E10 !important; border-top-color:
 }
 html[data-theme="light"]{ --accent:#8B3DFF; --accent-2:#7A2BE0; --blue:#8B3DFF; --blue-soft:rgba(139,61,255,.12); --sel:#8B3DFF; }
 html[data-theme="dark"]{ --accent:#A56BFF; --accent-2:#8B3DFF; --blue:#A56BFF; --blue-soft:rgba(139,61,255,.18); --sel:#A56BFF; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root{ --accent:#A56BFF; --accent-2:#8B3DFF; --blue:#A56BFF; --blue-soft:rgba(139,61,255,.18); --sel:#A56BFF; }
 }
 
@@ -1747,7 +1748,7 @@ html[data-theme="dark"] .qsBtn,html[data-theme="dark"] .tb-share,html[data-theme
 #tabChipWrap{flex:none; display:flex; justify-content:center; align-items:center; padding:calc(9px + var(--safe-t)) 12px 4px; background:transparent; position:relative; z-index:26}
 #tabSeg{display:flex; align-items:center; gap:2px; padding:4px; border-radius:999px; background:#14161A; color:rgba(255,255,255,.78); box-shadow:0 8px 24px rgba(0,0,0,.24), inset 0 0 0 .5px rgba(255,255,255,.09); backdrop-filter:none; -webkit-backdrop-filter:none; transition:box-shadow .25s var(--ease-ios), background .25s var(--ease-ios)}
 html[data-theme="dark"] #tabSeg{background:#0B0C0E; box-shadow:0 10px 28px rgba(0,0,0,.55), inset 0 0 0 .5px rgba(255,255,255,.12)}
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) #tabSeg{background:#0B0C0E; box-shadow:0 10px 28px rgba(0,0,0,.55), inset 0 0 0 .5px rgba(255,255,255,.12)} }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) #tabSeg{background:#0B0C0E; box-shadow:0 10px 28px rgba(0,0,0,.55), inset 0 0 0 .5px rgba(255,255,255,.12)} }
 #tabSeg .tabItem{flex:0 0 auto; height:32px; padding:0 15px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:600; letter-spacing:-.01em; color:rgba(255,255,255,.78); background:transparent; transition:background .18s var(--ease-ios), color .18s var(--ease-ios), transform .18s var(--ease-ios)}
 #tabSeg .tabItem.on{background:#8B3DFF; color:#FFFFFF; font-weight:700}
 #tabSeg .tabItem:active{transform:scale(.96)}
@@ -1867,7 +1868,7 @@ html[data-theme="dark"] .feat .iconBox{background:rgba(255,255,255,.07) !importa
 .appRow .ar-ic{background:#F2F4F6 !important; color:var(--label-2) !important; border-radius:50% !important}
 .appRow .ar-ic svg{width:24px; height:24px}
 .appRow .ar-n em{background:#F3ECFF !important; color:#6C2BD9 !important}
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) .appHero{background:#101C2C !important}
   html:not([data-theme="light"]) .appHero h3{color:#F3ECFF !important}
   html:not([data-theme="light"]) .appHero p{color:var(--mute) !important}
@@ -1875,7 +1876,7 @@ html[data-theme="dark"] .feat .iconBox{background:rgba(255,255,255,.07) !importa
 }
 
 /* --- 스크롤·오버스크롤 잠금 (앱 드로어/뒤로가기 제스처 차단) --- */
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) .glyphTile{background:rgba(255,255,255,.07)}
   html:not([data-theme="light"]) .row-ico{background:rgba(255,255,255,.08)}
   html:not([data-theme="light"]) .listRow .lr-ic{background:rgba(255,255,255,.08) !important; color:var(--label-2) !important}
@@ -2006,7 +2007,7 @@ button:active, a:active, [role="button"]:active{
   --card:#FFFFFF;
 }
 /* ---- 다크 (toss 앱 다크) ---- */
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root:not([data-theme="light"]){
     --bg:#17171C; --surface:#202027; --surface-2:#202027; --elevated:#202027;
     --page:#17171C; --page-2:#17171C; --card:#202027; --card-2:#2A2A32;
@@ -2292,7 +2293,7 @@ html[data-theme="dark"]{
   --toss-shadow-card:0 2px 12px rgba(0,0,0,.5), 0 3px 24px rgba(0,0,0,.35);
   --ring:inset 0 0 0 1.5px #A56BFF, 0 0 0 2px rgba(139,61,255,.24);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root:not([data-theme="light"]){
     --toss-hover:rgba(255,255,255,.06);
     --toss-press:rgba(255,255,255,.11);
@@ -2334,7 +2335,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 #tabChipWrap{transition:background-color .4s ease, backdrop-filter .4s ease, -webkit-backdrop-filter .4s ease, box-shadow .4s ease}
 #tabChipWrap.stuck{background-color:rgba(255,255,255,.74) !important; backdrop-filter:blur(20px) saturate(180%); -webkit-backdrop-filter:blur(20px) saturate(180%); box-shadow:0 1px 0 var(--hair)}
 html[data-theme="dark"] #tabChipWrap.stuck{background-color:rgba(23,23,28,.74) !important; box-shadow:0 1px 0 rgba(255,255,255,.08)}
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) #tabChipWrap.stuck{background-color:rgba(23,23,28,.74) !important; box-shadow:0 1px 0 rgba(255,255,255,.08)} }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) #tabChipWrap.stuck{background-color:rgba(23,23,28,.74) !important; box-shadow:0 1px 0 rgba(255,255,255,.08)} }
 #tabSeg{transition:box-shadow .4s ease, background-color .4s ease}
 
 /* --- 시트·모달 : 토스 카드 그림자 + 감속 스프링 --- */
@@ -2351,7 +2352,7 @@ html[data-theme="dark"] #tabChipWrap.stuck{background-color:rgba(23,23,28,.74) !
 
 
 /* 다크 모드 보정 (시스템 다크 포함) */
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) .newTile{background:rgba(255,255,255,.04) !important; border-color:rgba(255,255,255,.14) !important}
   html:not([data-theme="light"]) .fchip:not(.on){background:rgba(255,255,255,.07) !important; color:var(--label-2) !important}
   html:not([data-theme="light"]) .recDots{background:rgba(32,32,39,.92) !important; color:var(--label-2) !important}
@@ -2371,7 +2372,7 @@ html[data-theme="dark"] #tabChipWrap.stuck{background-color:rgba(23,23,28,.74) !
   --toss-black:#000000; --r-hero:28px; --r-card:24px; --r-tile:20px; --r-pill:999px; --gutter:22px;
 }
 html[data-theme="dark"]{ --toss-gray:#202027; --toss-gray-2:#2A2A32; --toss-tint:rgba(255,255,255,.07); --toss-line:rgba(255,255,255,.07); --toss-black:#0B0B0E; --toss-ink:#F2F4F6; --toss-ink-2:#B0B8C1; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root:not([data-theme="light"]){ --toss-gray:#202027; --toss-gray-2:#2A2A32; --toss-tint:rgba(255,255,255,.07); --toss-line:rgba(255,255,255,.07); --toss-black:#0B0B0E; --toss-ink:#F2F4F6; --toss-ink-2:#B0B8C1; }
 }
 
@@ -2509,7 +2510,7 @@ html[data-theme="dark"]{
   --lg2-bg:rgba(30,30,34,.58); --lg2-bg-2:rgba(44,44,48,.5); --lg2-line:rgba(255,255,255,.14);
   --lg2-sh:inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.42);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root:not([data-theme="light"]){
     --lg2-bg:rgba(30,30,34,.58); --lg2-bg-2:rgba(44,44,48,.5); --lg2-line:rgba(255,255,255,.14);
     --lg2-sh:inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.42);
@@ -2674,7 +2675,7 @@ html[data-theme="dark"] .barArrow{color:#D7DCE3}
   background:linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,.97) 22px, rgba(255,255,255,.97) 100%);
 }
 html[data-theme="dark"] #dock.selection::after{background:linear-gradient(90deg, rgba(20,20,23,0) 0, rgba(20,20,23,.97) 22px, rgba(20,20,23,.97) 100%)}
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #dock.selection::after{background:linear-gradient(90deg, rgba(20,20,23,0) 0, rgba(20,20,23,.97) 22px, rgba(20,20,23,.97) 100%)}
 }
 #ctxbar.pg-on{padding-left:40px !important; padding-right:40px !important; scroll-snap-type:none !important}
@@ -2721,7 +2722,7 @@ html[data-theme="dark"] #viewport[data-chroma="dark"]{background:#2C3036 !import
 html[data-theme="dark"] #viewport[data-chroma="checker"]{background:#191B1F !important}
 html[data-theme="dark"] #viewport[data-chroma="light"] #pageEl{box-shadow:0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06) !important}
 html[data-theme="dark"] #viewport[data-chroma="dark"] #pageEl{box-shadow:0 10px 30px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.2) !important}
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #viewport[data-chroma="light"]{background:#191B1F !important}
   html:not([data-theme="light"]) #viewport[data-chroma="dark"]{background:#2C3036 !important}
 }
@@ -2900,7 +2901,7 @@ html[data-theme="dark"] #ptSizes button{background:rgba(255,255,255,.07); border
   --cx-shadow-lg:0 -10px 40px rgba(16,24,40,.16);
   --cxdock-h:78px;
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   :root{
     --cx-ink:#FFFFFF; --cx-ink2:rgba(235,235,245,.72); --cx-mute:rgba(235,235,245,.44);
     --cx-line:rgba(255,255,255,.09); --cx-line2:rgba(255,255,255,.14);
@@ -3296,7 +3297,7 @@ body:has(#dock.cx-on) #pageBar{opacity:0; pointer-events:none}
 #cxHandles .cxh:active{transform:scale(.93); background:#F3F4F6}
 #cxHandles .cxh:focus-visible{outline:2px solid #111111; outline-offset:2px}
 html[data-theme="dark"] #cxHandles .cxh{background:#1E1E21; color:#FFFFFF; border-color:rgba(255,255,255,.24)}
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #cxHandles .cxh{background:#1E1E21; color:#FFFFFF; border-color:rgba(255,255,255,.24)}
 }
 #selBox .rot, #selBox .move{display:none !important}
@@ -3706,7 +3707,7 @@ html[data-theme="dark"] #sheetBody .grid4 .card-tile, html[data-theme="dark"] .c
 
 :root{ --r4-collage-fill:#E7EBF1; --r4-collage-line:#C4CCD7 }
 html[data-theme="dark"]{ --r4-collage-fill:#2A2C31; --r4-collage-line:#50535C }
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]){ --r4-collage-fill:#2A2C31; --r4-collage-line:#50535C } }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]){ --r4-collage-fill:#2A2C31; --r4-collage-line:#50535C } }
 
 /* 시트 닫기 X : 어느 패널이든 같은 자리 */
 #sheetBody .p-head{align-items:center !important}
@@ -3990,7 +3991,7 @@ html[data-theme="dark"]{
   --r15-soft-2:rgba(255,255,255,.11);
   --solid-hole:#121214;
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]){
     --r15-on:#FFFFFF;
     --r15-idle:rgba(255,255,255,.42);
@@ -4061,7 +4062,7 @@ html body #nav #tabSeg .tabItem:active{transform:scale(.94) !important; backgrou
   display:flex; align-items:center;
 }
 html[data-theme="dark"] #topbar{background:#121214 !important; border-bottom-color:rgba(255,255,255,.10) !important}
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) #topbar{background:#121214 !important; border-bottom-color:rgba(255,255,255,.10) !important} }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) #topbar{background:#121214 !important; border-bottom-color:rgba(255,255,255,.10) !important} }
 #topbar .tbgrp{display:flex; align-items:center; gap:0; flex:0 0 auto}
 #topbar .tb-btn{
   width:38px !important; height:38px !important; border-radius:10px !important;
@@ -4089,10 +4090,10 @@ html[data-theme="dark"] #topbar{background:#121214 !important; border-bottom-col
 /* ---------- 하단 도크 · 좌측 레일 : 같은 아이콘 문법 ---------- */
 #dock{--solid-hole:#FFFFFF}
 html[data-theme="dark"] #dock{--solid-hole:#121214}
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) #dock{--solid-hole:#121214} }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) #dock{--solid-hole:#121214} }
 #rail{--solid-hole:#FFFFFF}
 html[data-theme="dark"] #rail{--solid-hole:#0E0E10}
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) #rail{--solid-hole:#0E0E10} }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) #rail{--solid-hole:#0E0E10} }
 #dock .dock-item{color:var(--r15-idle) !important}
 #dock .dock-item.active{color:var(--r15-on) !important}
 #dock .dock-item .di-ico{background:transparent !important; box-shadow:none !important; color:inherit !important}
@@ -4110,13 +4111,13 @@ html[data-theme="dark"] body #dock .dock-item .di-ico,html[data-theme="dark"] bo
 html[data-theme="dark"] body #rail .dock-item .di-ico,html[data-theme="dark"] body #rail .dock-item.active .di-ico{
   background:transparent !important; color:inherit !important;
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) body #dock .dock-item .di-ico,html:not([data-theme="light"]) body #dock .dock-item.active .di-ico,
   html:not([data-theme="light"]) body #rail .dock-item .di-ico,html:not([data-theme="light"]) body #rail .dock-item.active .di-ico{
     background:transparent !important; color:inherit !important;
   }
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) body #dock .dock-item,html:not([data-theme="light"]) body #dock .dock-item.active,
   html:not([data-theme="light"]) body #rail .dock-item,html:not([data-theme="light"]) body #rail .dock-item.active{
     background:transparent !important; box-shadow:none !important;
@@ -15939,7 +15940,8 @@ try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } c
 function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) {} }
 function applyTheme() {
   const t = SET.theme;
-  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  /* R44 : 다크 모드 미지원 — 어느 설정에서도 라이트(순백 모노톤)로 고정 */
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = 'light';
   else document.documentElement.removeAttribute('data-theme');
   S.grid = SET.grid || 'none';
 }
@@ -24759,7 +24761,7 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
 <!-- R3-INJECT-END -->
 <!-- R6-SYSTEM-DARK : '시스템 설정'을 고른 사용자도 앱 다크 모드와 똑같이 보이게 -->
 <style id="r6-system-dark">
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #sheet,
   html:not([data-theme="light"]) #dock,
   html:not([data-theme="light"]) #topbar,
@@ -24780,20 +24782,11 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
       base.apply(this, arguments);
       try {
         if (SET.theme === 'light' || SET.theme === 'dark') return;
-        if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
-        else document.documentElement.removeAttribute('data-theme');
+        document.documentElement.removeAttribute('data-theme'); /* R44 : 기기 다크모드에서도 라이트 */
       } catch (e) {}
     };
     applyTheme();
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var onMq = function () {
-      try {
-        applyTheme();
-        if (typeof applyTheme === 'function' && typeof renderAll === 'function' && S && S.project) renderAll();
-      } catch (e) {}
-    };
-    if (mq.addEventListener) mq.addEventListener('change', onMq);
-    else if (mq.addListener) mq.addListener(onMq);
+    /* R44 : 기기 다크모드 변경 감지 제거 — 화면은 항상 라이트 고정 */
   } catch (e) {}
 })();
 </script>
@@ -25520,7 +25513,7 @@ html body #tabScroll > .tabPage,
 #bootPill .bp-txt{ display:block; }
 @keyframes bpSpin{ from{ transform:rotate(0deg) } to{ transform:rotate(360deg) } }
 html[data-theme="dark"] #bootPill{ background:#1E1E21; border-color:rgba(255,255,255,.13); color:rgba(235,235,245,.72); box-shadow:0 2px 12px rgba(0,0,0,.5); }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #bootPill{ background:#1E1E21; border-color:rgba(255,255,255,.13); color:rgba(235,235,245,.72); box-shadow:0 2px 12px rgba(0,0,0,.5); }
 }
 /* 에디터에서는 탭바가 없고 도구 도크가 맡는다 */
@@ -25777,7 +25770,7 @@ html[data-theme="dark"] body.mode-editor #dock{
   --r20-on:#FFFFFF;
   --r20-active-bg:rgba(255,255,255,.12);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) body.mode-editor #dock{
     --r20-dock-bg:rgba(18,18,20,.94);
     --r20-dock-line:rgba(255,255,255,.09);
@@ -25838,7 +25831,7 @@ html[data-theme="dark"] html body #nav, html[data-theme="dark"] #nav{
   --r20-nav-bg:rgba(16,16,18,.94);
   --r20-nav-line:rgba(255,255,255,.09);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #nav{ --r20-nav-bg:rgba(16,16,18,.94); --r20-nav-line:rgba(255,255,255,.09); }
 }
 html body #nav #tabSeg{ padding:0 10px !important; gap:2px !important; }
@@ -25847,12 +25840,12 @@ html body #nav #tabSeg .tabItem{
   color:var(--r20-tab-idle) !important; --r20-tab-idle:var(--mute);
 }
 html[data-theme="dark"] html body #nav #tabSeg .tabItem, html[data-theme="dark"] #nav .tabItem{ --r20-tab-idle:#8E96A0; }
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) #nav .tabItem{ --r20-tab-idle:#8E96A0; } }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) #nav .tabItem{ --r20-tab-idle:#8E96A0; } }
 html body #nav #tabSeg .tabItem .nv-ico svg{ width:23px !important; height:23px !important; stroke-width:1.7 !important; }
 html body #nav #tabSeg .tabItem .nv-lb{ font-size:10px !important; font-weight:600 !important; letter-spacing:-.01em !important; }
 html body #nav #tabSeg .tabItem.on{ color:var(--r20-tab-on) !important; --r20-tab-on:#191F28; }
 html[data-theme="dark"] #nav .tabItem.on{ --r20-tab-on:#FFFFFF; }
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) #nav .tabItem.on{ --r20-tab-on:#FFFFFF; } }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) #nav .tabItem.on{ --r20-tab-on:#FFFFFF; } }
 html body #nav #tabSeg .tabItem.on .nv-ico svg{ stroke-width:2.05 !important; }
 html body #nav #tabSeg .tabItem.on .nv-lb{ font-weight:700 !important; }
 
@@ -27531,7 +27524,7 @@ body.r22-dragging #sheetBody{ overscroll-behavior:contain; }
    R20 규칙(html body #nav #tabSeg .tabItem.on)이 같은 특이도로 색을 직접 정해
    테마용 --r20-tab-on 보다 우선했다 → 마지막에 같은 무게로 다시 지정한다. */
 html[data-theme="dark"] body #nav #tabSeg .tabItem.on{ --r20-tab-on:#FFFFFF; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) body #nav #tabSeg .tabItem.on{ --r20-tab-on:#FFFFFF; }
 }
 </style>
@@ -27860,7 +27853,7 @@ html[data-theme="dark"] body #nav #tabSeg .tabItem.on{ --r20-tab-on:#FFFFFF; }
 html[data-theme="dark"] #expPrevWrap{ background:#24262B !important; }
 html[data-theme="dark"] #expPrevWrap.on-mat{
   background:repeating-conic-gradient(#34373D 0 25%,#23252A 0 50%) 50%/12px 12px !important; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #expPrevWrap{ background:#24262B !important; }
   html:not([data-theme="light"]) #expPrevWrap.on-mat{
     background:repeating-conic-gradient(#34373D 0 25%,#23252A 0 50%) 50%/12px 12px !important; }
@@ -28341,7 +28334,7 @@ html[data-theme="dark"] #expPrevWrap.on-mat{
   -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
 }
 html[data-theme="dark"] #dock, html[data-theme="dark"] #cxKb{ background:#0E0E10 !important; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #dock, html:not([data-theme="light"]) #cxKb{ background:#0E0E10 !important; }
 }
 /* 도구가 12개라 390px 에서 5개가 잘려 보이지 않았다 → 손으로 넘길 수 있게 */
@@ -28363,7 +28356,7 @@ html[data-theme="dark"] #dock, html[data-theme="dark"] #cxKb{ background:#0E0E10
   opacity:0; transition:opacity .18s ease;
 }
 html[data-theme="dark"] #dockEdge{ background:linear-gradient(to right, rgba(14,14,16,0), #0E0E10 78%); }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #dockEdge{ background:linear-gradient(to right, rgba(14,14,16,0), #0E0E10 78%); }
 }
 #dockEdgeL{
@@ -28372,7 +28365,7 @@ html[data-theme="dark"] #dockEdge{ background:linear-gradient(to right, rgba(14,
   opacity:0; transition:opacity .18s ease;
 }
 html[data-theme="dark"] #dockEdgeL{ background:linear-gradient(to left, rgba(14,14,16,0), #0E0E10 78%); }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #dockEdgeL{ background:linear-gradient(to left, rgba(14,14,16,0), #0E0E10 78%); }
 }
 #dockEdge.on, #dockEdgeL.on{ opacity:1; }
@@ -28812,7 +28805,7 @@ html[data-theme="dark"] #dockEdgeL{ background:linear-gradient(to left, rgba(14,
     var t = document.documentElement.getAttribute('data-theme');
     if (t === 'dark') return true;
     if (t === 'light') return false;
-    try { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; }
+    return false; /* R44 : 기기 다크모드 감지 제거 */
   }
   function applyDockSurface() {
     var d = document.getElementById('dock');
@@ -29189,7 +29182,7 @@ html[data-theme="dark"] #dockEdgeL{ background:linear-gradient(to left, rgba(14,
 #dockEdgeL{ background:linear-gradient(to left, rgba(255,255,255,0) 0%, rgba(255,255,255,.40) 62%, #FFFFFF 100%) !important; }
 html[data-theme="dark"] #dockEdge{ background:linear-gradient(to right, rgba(14,14,16,0) 0%, rgba(14,14,16,.44) 62%, #0E0E10 100%) !important; }
 html[data-theme="dark"] #dockEdgeL{ background:linear-gradient(to left, rgba(14,14,16,0) 0%, rgba(14,14,16,.44) 62%, #0E0E10 100%) !important; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #dockEdge{ background:linear-gradient(to right, rgba(14,14,16,0) 0%, rgba(14,14,16,.44) 62%, #0E0E10 100%) !important; }
   html:not([data-theme="light"]) #dockEdgeL{ background:linear-gradient(to left, rgba(14,14,16,0) 0%, rgba(14,14,16,.44) 62%, #0E0E10 100%) !important; }
 }
@@ -29209,7 +29202,7 @@ body.mode-editor #dock.selection, #dock.selection{ gap:2px !important; padding-l
   box-shadow:0 4px 12px rgba(0,0,0,.22);
 }
 html[data-theme="dark"] #r25z{ background:rgba(245,245,247,.94); color:#111114; }
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) #r25z{ background:rgba(245,245,247,.94); color:#111114; } }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) #r25z{ background:rgba(245,245,247,.94); color:#111114; } }
 #r25z.on{ display:block; }
 #r25z i{ font-style:normal; opacity:.62; font-weight:600; }
 
@@ -29871,7 +29864,7 @@ html[data-theme="dark"] .r25n-chips button.zero{ background:rgba(139,61,255,.18)
 #r26micro .r25n-chips{ display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; width:100% }
 #r26micro .r25n-chips button{ height:38px; font-size:11.5px }
 html[data-theme="dark"] #r26micro{ background:#0E0E10; border-left-color:rgba(255,255,255,.08) }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #r26micro{ background:#0E0E10; border-left-color:rgba(255,255,255,.08) }
 }
 
@@ -29891,7 +29884,7 @@ html[data-theme="dark"] #r26micro{ background:#0E0E10; border-left-color:rgba(25
 #r26fit svg{ width:13px; height:13px; stroke-width:2; color:var(--mute) }
 html[data-theme="dark"] #r26fit{ background:#1B1C1F; border-color:rgba(255,255,255,.14); color:#F2F4F6 }
 html[data-theme="dark"] #r26fit svg{ color:#B8BFC9 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #r26fit{ background:#1B1C1F; border-color:rgba(255,255,255,.14); color:#F2F4F6 }
   html:not([data-theme="light"]) #r26fit svg{ color:#B8BFC9 }
 }
@@ -30131,7 +30124,7 @@ html[data-theme="dark"] #r26fit svg{ color:#B8BFC9 }
 /* R27 — 하단 탭 바가 반투명이라 그 뒤로 카드·글자가 비쳐 탭 이름과 겹쳐 보였다 → 단색 표면 */
 html body #nav{ background:var(--page-2,#FFFFFF) !important; --r20-nav-bg:var(--page-2,#FFFFFF); }
 html[data-theme="dark"] body #nav{ background:#0E0E10 !important; --r20-nav-bg:#0E0E10; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) body #nav{ background:#0E0E10 !important; --r20-nav-bg:#0E0E10; }
 }
 </style>
@@ -30386,7 +30379,7 @@ html[data-theme="dark"]{
   --r28-mute:#9AA1A9; --r28-tool:#E5E5EA;
   --r28-mini-bg:rgba(139,61,255,.20); --r28-mini-ink:#7FB4FF;
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]){
     --r28-field:#2C2C2E; --r28-chip-line:rgba(255,255,255,.24);
     --r28-mute:#9AA1A9; --r28-tool:#E5E5EA;
@@ -30414,7 +30407,7 @@ html:not([data-theme="dark"]) #rail .dock-item:not(.active):not(.danger){ color:
 html:not([data-theme="dark"]) #dock .dock-item.danger:not(.active),
 html:not([data-theme="dark"]) #rail .dock-item.danger:not(.active){ color:#D32F36 !important }
 html[data-theme="dark"] #rail .dock-item:not(.active):not(.danger){ color:rgba(255,255,255,.62) !important }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #rail .dock-item:not(.active):not(.danger){ color:rgba(255,255,255,.62) !important }
 }
 
@@ -30964,7 +30957,7 @@ html[data-theme="dark"] #rail .dock-item:not(.active):not(.danger){ color:rgba(2
 .r29crop-hint b{ flex:none; font-size:12px; font-weight:700; color:var(--ink-2,#6B7684);
   font-variant-numeric:tabular-nums; letter-spacing:.01em }
 html[data-theme="dark"] .r29crop-hint b{ color:rgba(235,235,245,.66) }
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) .r29crop-hint b{ color:rgba(235,235,245,.66) } }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) .r29crop-hint b{ color:rgba(235,235,245,.66) } }
 /* 손잡이 18px 는 손끝에 조금 작다 — 보이는 크기는 그대로, 잡히는 영역만 넓힌다 */
 .crop-box .ch{ width:20px; height:20px; }
 .crop-box .ch::after{ content:""; position:absolute; inset:-12px; border-radius:50% }
@@ -31004,7 +30997,7 @@ html[data-theme="dark"] .r29rec .cs-chip.r29semi{
 .r29paste svg{ width:16px; height:16px; flex:none }
 .r29paste:active{ transform:scale(.95) }
 html[data-theme="dark"] .r29paste{ background:#F5F5F7; color:#0A0A0C; box-shadow:0 8px 22px rgba(0,0,0,.5) }
-@media (prefers-color-scheme: dark){ html:not([data-theme="light"]) .r29paste{ background:#F5F5F7; color:#0A0A0C } }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ html:not([data-theme="light"]) .r29paste{ background:#F5F5F7; color:#0A0A0C } }
 </style>
 
 <script id="r29-js">
@@ -31546,7 +31539,7 @@ html[data-theme="dark"] .r30shP.on{ background:rgba(139,61,255,.16); }
 html[data-theme="dark"] .r30shP b{ color:#B9C2CE; }
 html[data-theme="dark"] .r30shP.on b{ color:#8EBEFF; }
 html[data-theme="dark"] .r30shArt i{ background:#8C99AB; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) .r30shP{ background:#1F2024; }
   html:not([data-theme="light"]) .r30shP.on{ background:rgba(139,61,255,.16); }
   html:not([data-theme="light"]) .r30shP b{ color:#B9C2CE; }
@@ -31788,12 +31781,12 @@ html[data-theme="dark"] .r30shArt i{ background:#8C99AB; }
 /* 고른 필터 칩 — 흰 글자/파랑(3.71:1) 대신 연한 파랑 판 + 진한 파랑 글자(4.82:1) · 다크 8.49:1 */
 #sheetBody .chip.r31fchip.on{ background:#F3ECFF !important; color:#6C2BD9 !important; box-shadow:inset 0 0 0 1.5px #8B3DFF; font-weight:750; }
 html[data-theme="dark"] #sheetBody .chip.r31fchip.on{ background:rgba(139,61,255,.16) !important; color:#8EBEFF !important; box-shadow:inset 0 0 0 1.5px #A56BFF; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #sheetBody .chip.r31fchip.on{ background:rgba(139,61,255,.16) !important; color:#8EBEFF !important; box-shadow:inset 0 0 0 1.5px #A56BFF; }
 }
 /* 다크에서 네온 프리셋 미리보기 글자가 어두워 대비 2.64:1 이던 것 → 밝은 보라 8.97:1 */
 html[data-theme="dark"] .tpCard[data-tpreset="neon"] b{ color:#CDB4FF !important; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) .tpCard[data-tpreset="neon"] b{ color:#CDB4FF !important; }
 }
 
@@ -31807,7 +31800,7 @@ html[data-theme="dark"] .tpCard[data-tpreset="neon"] b{ color:#CDB4FF !important
           다크   --mute-2 #9AA4B2 (표면 #202027 6.4)
    ============================================================================ */
 :root{ --mute:#5C6675; --mute-2:#515B69; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --mute:#A6AEBA; --mute-2:#9AA4B2; } }
+@media (prefers-color-scheme: dark) and (min-width: 99999px){ :root:not([data-theme="light"]){ --mute:#A6AEBA; --mute-2:#9AA4B2; } }
 html[data-theme="light"]{ --mute:#5C6675; --mute-2:#515B69; }
 html[data-theme="dark"]{ --mute:#A6AEBA; --mute-2:#9AA4B2; }
 </style>
@@ -33184,7 +33177,7 @@ body.pgr-reordering, body.pgr-reordering *{ user-select:none !important; -webkit
 #r35UnlockChip:active{ transform:scale(.96); }
 html[data-theme="dark"] #r35UnlockChip{ background:#F5F6F8; color:#191F28; box-shadow:0 8px 22px rgba(0,0,0,.45); }
 html[data-theme="dark"] #r35UnlockChip::after{ background:#F5F6F8; }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (min-width: 99999px){
   html:not([data-theme="light"]) #r35UnlockChip{ background:#F5F6F8; color:#191F28; box-shadow:0 8px 22px rgba(0,0,0,.45); }
   html:not([data-theme="light"]) #r35UnlockChip::after{ background:#F5F6F8; }
 }
