@@ -22053,6 +22053,7 @@ else boot();
         (el.type === 'image' || el.type === 'qr' || (el.type !== 'text' && el.type !== 'draw')
           ? row(CXI.crop, el.type === 'image' ? '캔버스에 꽉 채우기' : '캔버스 채우기', 'act', 'fillcanvas') : '') +
         row(CXI.layers, '아래 요소 선택', 'act', 'below', (window.__R27 && window.__R27.stackLabel) ? window.__R27.stackLabel(el) : '') +
+        row(CXI.layers, '레이어 순서', 'tool', 'layer') +
         row(CXI.frame, '미세 조절 (1px)', 'act', 'micro') +
         row(CXI.dup, '복사', 'act', 'elcopy', '다른 페이지에') +
         row(CXI.plus, '붙여넣기', 'act', 'elpaste', (window.__R29 && __R29.clipCount && __R29.clipCount()) ? '복사한 요소 ' + __R29.clipCount() + '개' : '복사한 요소 없음') +
@@ -22226,7 +22227,7 @@ else boot();
     const el = cxEl();
     if (!el) return;
     const sz = document.querySelector('[data-kbsize]');
-    if (sz) sz.textContent = (Math.round(el.size * 10) / 10) + ' pt';
+    if (sz) sz.textContent = String(Math.round(el.size));
     document.querySelectorAll('#cxKb .cxk').forEach(b => {
       const a = b.dataset.ca;
       const on = (a === 'bold' && el.weight >= 700) || (a === 'italic' && el.italic) ||
@@ -32814,6 +32815,8 @@ html body .r30pan, html body #dock, html body #ctxbar, html body .hs-pan {
       var cStart = function (e) {
         var t = e.target;
         if (!t || !t.closest) return false;
+        /* R47 — 시트 헤더의 닫기(X) 버튼은 드래그가 가로채지 않게 (포인터 캡처로 click 이 X 에 닿지 않던 문제) */
+        if (t.closest('.cxsbtn, button, input, textarea, a')) return false;
         return !!(t.closest('.cxsgrab') || t.closest('.cxshead'));
       };
       cx.addEventListener('pointerdown', function (e) {
@@ -34127,22 +34130,33 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
     var dup = { label: '복제', act: 'dupsel', iconHtml: iconOf('copy', 'ico') };
     var del = { label: '삭제', act: 'delsel', cls: 'danger', iconHtml: iconOf('trash', 'ico') };
     if (el.type === 'text') {
-      /* R45 — 캔바 모바일 텍스트 편집 바 순서:
-         편집 · 글꼴 · 글자 크기 · 색상 · 서식 · 정렬 · 목록 · 간격 · 효과 · 애니메이션 · 투명도 · 위치 · 레이어 · 복제 · 잠금 · 삭제 · 더보기 */
+      /* R47 — 캔바 모바일 텍스트 에딧 바 순서:
+         편집 · 글꼴 · 글자 크기 · 색상 · 서식 · 간격 · 효과 · 애니메이션 · 투명도 · 위치 · 미세 이동 · 복제 · 잠금 · 삭제 · 더보기
+         (정렬·목록은 서식 시트 안으로 통합, 레이어는 더보기 시트로 이동) */
+      var szTxt = String(Math.round(el.size || 32));
+      var colRaw = String(el.color || '#000000');
+      var colTrans = colRaw === 'transparent' || colRaw.indexOf('rgba(0,0,0,0)') === 0;
+      var iconEdit = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5.6" width="18.4" height="12.8" rx="2.6"/><path d="M6.3 9.4h.02M9.5 9.4h.02M12.7 9.4h.02M15.9 9.4h.02M18.6 9.4h.02M8 15h8"/></svg>';
+      var iconFont = '<span class="r47aa"><b>A</b><i>a</i></span>';
+      var iconSize = '<span class="r47sz' + (szTxt.length > 2 ? ' sm' : '') + '">' + szTxt + '</span>';
+      var iconColor = '<span class="r47acol"><b>A</b><i style="' + (colTrans ? 'background:repeating-conic-gradient(#E5E7EB 0 25%,#fff 0 50%) 50%/6px 6px' : 'background:' + esc(colRaw)) + '"></i></span>';
+      var iconFmt = '<span class="r47b">B</span>';
+      var iconSpacing = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 6.2h8.8M3.6 12h8.8M3.6 17.8h8.8"/><path d="M18 5.4v13.2"/><path d="m15.8 7.6 2.2-2.2 2.2 2.2M15.8 16.4l2.2 2.2 2.2-2.2"/></svg>';
+      var iconFx = '<span class="r47fx"><b>A</b><em>A</em></span>';
+      var iconAnim = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3"/><path d="M10.2 8.8 15 12l-4.8 3.2z" fill="currentColor" stroke="none"/></svg>';
+      var iconOpacity = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3"/><path d="M3.6 12h8.4V3.6H5.2A1.6 1.6 0 0 0 3.6 5.2z" fill="currentColor" stroke="none"/><path d="M12 12h8.4v6.8a1.6 1.6 0 0 1-1.6 1.6H12z" fill="currentColor" stroke="none"/></svg>';
       return [
-        { label: '편집', act: 'textedit', iconHtml: iconOf('type', 'ico') },
-        { label: '글꼴', act: 'r45font', iconHtml: iconOf('font', 'ico') },
-        { label: '글자 크기', act: 'r45size', iconHtml: iconOf('size', 'ico') },
-        { label: '색상', act: 'r45color', iconHtml: iconOf('droplet', 'ico') },
-        { label: '서식', act: 'r45format', iconHtml: iconOf('bold', 'ico') },
-        { label: '정렬', act: 'r45align', iconHtml: iconOf('alignLeft', 'ico') },
-        { label: '목록', act: 'r45list', iconHtml: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.4h11M9 12h11M9 17.6h11"/><circle cx="4.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.6" r="1.15" fill="currentColor" stroke="none"/></svg>' },
-        { label: '간격', act: 'r45spacing', iconHtml: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 12h4.2M15.4 12h4.2M12 4.6v14.8"/><path d="m9.5 7.2 2.5-2.5 2.5 2.5M9.5 16.8l2.5 2.5 2.5-2.5"/></svg>' },
-        { label: '효과', act: 'r45fx', iconHtml: iconOf('effect', 'ico') },
-        { label: '애니메이션', cx: 'tool', ca: 'anim', iconHtml: iconOf('play', 'ico') },
-        { label: '투명도', act: 'r45opacity', iconHtml: iconOf('opacity', 'ico') },
+        { label: '편집', act: 'textedit', iconHtml: iconEdit },
+        { label: '글꼴', act: 'r47font', iconHtml: iconFont },
+        { label: '글자 크기', act: 'r45size', iconHtml: iconSize },
+        { label: '색상', act: 'r45color', iconHtml: iconColor },
+        { label: '서식', act: 'r45format', iconHtml: iconFmt },
+        { label: '간격', act: 'r45spacing', iconHtml: iconSpacing },
+        { label: '효과', act: 'r45fx', iconHtml: iconFx },
+        { label: '애니메이션', cx: 'tool', ca: 'anim', iconHtml: iconAnim },
+        { label: '투명도', act: 'r45opacity', iconHtml: iconOpacity },
         { label: '위치', cx: 'tool', ca: 'position', iconHtml: iconOf('position', 'ico') },
-        { label: '레이어', cx: 'tool', ca: 'layer', iconHtml: iconOf('layers', 'ico') },
+        { label: '미세 이동', act: 'r47nudge', iconHtml: iconOf('move', 'ico') },
         dup, lockAct, del,
         { label: '더보기', cx: 'more', iconHtml: iconOf('dots', 'ico') }
       ];
@@ -34227,28 +34241,31 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
   function buildKbBar() {
     var k = doc.getElementById('cxKb');
     if (!k) return null;
-    var colA = '<span style="position:relative;display:grid;place-items:center;width:22px;height:22px">' +
-      '<span style="font-size:16px;font-weight:800;line-height:1;margin-top:-3px">A</span>' +
-      '<span style="position:absolute;left:1px;right:1px;bottom:0;height:4px;border-radius:2px;background:#111111"></span></span>';
+    var colA = '<span class="r47kbcol"><b>A</b><i id="r47KbColBar" style="background:#111111"></i></span>';
+    var hlIco = '<svg class="r47kbhl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19.5 9.5 9.8 19.2 4.2 20.4 5.4 14.8z"/><path d="M12.4 6.6 17.4 11.6"/><path d="M3.8 21.4h16.4"/></svg>';
+    var listIco = '<span style="display:flex;align-items:center;gap:4px"><span style="display:flex;flex-direction:column;gap:3px"><i style="width:3px;height:3px;border-radius:50%;background:currentColor;display:block"></i><i style="width:3px;height:3px;border-radius:50%;background:currentColor;display:block"></i><i style="width:3px;height:3px;border-radius:50%;background:currentColor;display:block"></i></span><span style="display:flex;flex-direction:column;gap:3.4px"><i style="width:13px;height:2px;background:currentColor;border-radius:1px;display:block"></i><i style="width:13px;height:2px;background:currentColor;border-radius:1px;display:block"></i><i style="width:13px;height:2px;background:currentColor;border-radius:1px;display:block"></i></span></span>';
+    /* R47 — 캔바 모바일 키보드 위 편집 바:
+       완료 | 글꼴 · 크기(숫자) · 색상(A+밑줄바) | B · I · U · S · aA | 정렬 · 목록 | 간격 · 효과 · 투명도 · 형광펜 */
     var row =
-      kbBtn('data-cx="kb" data-ca="font"', '<span style="font-family:Georgia,serif;font-size:17px;font-weight:600">Ff</span>', '글꼴') +
-      kbBtn('data-cx="kb" data-ca="size"', '<span data-kbsize style="font-size:14px;font-weight:800;letter-spacing:-.02em">—</span>', '크기') +
+      kbBtn('data-r39kb="done"', iconOf('check', ''), '완료', 'r47done') +
+      '<span class="r39kb-div"></span>' +
+      kbBtn('data-cx="kb" data-ca="font"', '<span class="r47kbfont"><b>A</b><i>a</i></span>', '글꼴') +
+      kbBtn('data-cx="kb" data-ca="size"', '<span data-kbsize class="r47kbsz">—</span>', '크기') +
       kbBtn('data-cx="kb" data-ca="color"', colA, '색상') +
       '<span class="r39kb-div"></span>' +
-      kbBtn('data-cx="kb" data-ca="bold"', '<span class="big-b" style="font-size:19px;font-weight:800;font-family:Georgia,serif">B</span>', '굵게') +
-      kbBtn('data-cx="kb" data-ca="italic"', '<span class="big-i" style="font-size:19px;font-style:italic;font-family:Georgia,serif">I</span>', '기울임') +
-      kbBtn('data-cx="kb" data-ca="underline"', '<span class="big-u" style="font-size:18px;font-weight:700;text-decoration:underline">U</span>', '밑줄') +
-      kbBtn('data-cx="fmt" data-cv="strike"', '<span style="font-size:18px;font-weight:700;text-decoration:line-through">S</span>', '취소선') +
+      kbBtn('data-cx="kb" data-ca="bold"', '<span class="r47kbba">B</span>', '굵게') +
+      kbBtn('data-cx="kb" data-ca="italic"', '<span class="r47kbbi">I</span>', '기울임') +
+      kbBtn('data-cx="kb" data-ca="underline"', '<span class="r47kbbu">U</span>', '밑줄') +
+      kbBtn('data-cx="fmt" data-cv="strike"', '<span class="r47kbs">S</span>', '취소선') +
+      kbBtn('data-cx="kb" data-ca="case"', '<span class="r47kbcase">aA</span>', '대소문자') +
       '<span class="r39kb-div"></span>' +
-      kbBtn('data-cx="kb" data-ca="case"', '<span style="font-size:15px;font-weight:800;letter-spacing:-.02em">aA</span>', '대소문자') +
       kbBtn('data-cx="kb" data-ca="align"', iconOf('alignLeft', ''), '정렬') +
-      kbBtn('data-cx="kb" data-ca="list"', '<span style="display:flex;align-items:center;gap:4px"><span style="display:flex;flex-direction:column;gap:3px"><i style="width:3px;height:3px;border-radius:50%;background:currentColor;display:block"></i><i style="width:3px;height:3px;border-radius:50%;background:currentColor;display:block"></i><i style="width:3px;height:3px;border-radius:50%;background:currentColor;display:block"></i></span><span style="display:flex;flex-direction:column;gap:3.4px"><i style="width:13px;height:2px;background:currentColor;border-radius:1px;display:block"></i><i style="width:13px;height:2px;background:currentColor;border-radius:1px;display:block"></i><i style="width:13px;height:2px;background:currentColor;border-radius:1px;display:block"></i></span></span>', '목록') +
+      kbBtn('data-cx="kb" data-ca="list"', listIco, '목록') +
       '<span class="r39kb-div"></span>' +
-      kbBtn('data-cx="kb" data-ca="spacing"', '<span style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.02;font-size:11.5px;font-weight:800;letter-spacing:-.04em"><span>T↔</span><span>T↕</span></span>', '간격') +
-      '<span class="r39kb-div"></span>' +
+      kbBtn('data-cx="kb" data-ca="spacing"', '<span class="r47kbico"><span>T↔</span><span>T↕</span></span>', '간격') +
       kbBtn('data-r39kb="fx"', iconOf('effect', ''), '효과') +
       kbBtn('data-r39kb="opacity"', iconOf('opacity', ''), '투명도') +
-      kbBtn('data-r39kb="done"', iconOf('check', ''), '완료');
+      kbBtn('data-r39kb="hl"', hlIco, '형광펜');
     k.innerHTML = '<div class="r39kb-row no-sb" id="r39KbRow">' + row + '</div>';
     return k;
   }
@@ -34258,11 +34275,9 @@ html[data-theme="dark"] #fpList .font-row{ background:#0E0E10 !important; border
     e.preventDefault(); e.stopPropagation();
     var k = b.getAttribute('data-r39kb');
     if (k === 'done') { try { finishTextEdit(); } catch (err) {} return; }
-    if (k === 'opacity') { try { finishTextEdit(); } catch (err) {} setTimeout(function () { try { ACTIONS.r45opacity(); } catch (err) {} }, 60); return; }
-    if (k === 'fx') {
-      try { finishTextEdit(); } catch (err) {}
-      setTimeout(function () { try { ACTIONS.r45fx(); } catch (err) {} }, 60);
-    }
+    /* R47 — 편집 세션을 끊지 않고 시트를 키보드 바 위에 띄운다 (포커스·캐럿·runs 유지) */
+    if (k === 'opacity') { try { ACTIONS.r45opacity(); } catch (err) {} return; }
+    if (k === 'fx') { try { ACTIONS.r45fx(); } catch (err) {} return; }
   }, true);
 
   /* ======================================================================
@@ -38325,5 +38340,1000 @@ html body #modalRoot .modal.r46exp #expKo{ margin:0 0 8px !important; }
 html body #modalRoot .modal.r46exp #expNote{ margin:4px 2px 0 !important; font-size:12px !important; line-height:1.45 !important; color:#6B7280 !important; }
 html body #modalRoot .modal.r46exp .exp-chatlink{ height:44px !important; margin-top:8px !important; font-size:13.5px !important; }
 </style>
+
+<style id="r47-text-css">
+/* ============================================================================
+   R47 · 2026-12-26 — 캔바 모바일 텍스트 에딧 전면 재설계 (순백 + 차콜 모노톤)
+   ① 하단 텍스트 액션 바 아이콘: 편집(키보드) · 글꼴(Aa) · 글자 크기(숫자) ·
+      색상(A+밑줄바) · 서식(B) · 간격(↕+줄) · 효과(입체 A) · 애니메이션 · 투명도(체커)
+   ② 서식(한 시트 1초 컷) · 글자 크기 · 색상 · 간격 · 효과(4열 컴팩트) ·
+      미세 이동 · 글꼴(검색/모든 텍스트) · 투명도(+겹친 부분 뚫기)
+   ③ 키보드 위 편집 바: 완료(sticky) | 글꼴·크기·색상 | B I U S aA | 정렬·목록 |
+      간격·효과·투명도·형광펜 — 편집 중 시트는 바 위에 뜨고 세션을 끊지 않음
+   ============================================================================ */
+
+/* ── ① 하단 텍스트 바 아이콘 ─────────────────────────────────────── */
+#dock.selection .dock-item .di-ico span, #dock.selection .dock-item .di-ico b,
+#dock.selection .dock-item .di-ico i, #dock.selection .dock-item .di-ico em{ color:#111111 !important; }
+#dock.selection .dock-item .di-ico .r47aa{ display:inline-flex; align-items:baseline; gap:0; line-height:1; font-weight:700; letter-spacing:-.02em; }
+#dock.selection .dock-item .di-ico .r47aa b{ font-family:Georgia,'Times New Roman',serif; font-size:17px; font-weight:700; line-height:1; }
+#dock.selection .dock-item .di-ico .r47aa i{ font-style:normal; font-family:'Toss Product Sans',sans-serif; font-size:14px; font-weight:600; line-height:1; }
+#dock.selection .dock-item .di-ico .r47sz{ font-size:14.5px; font-weight:800; letter-spacing:-.04em; font-variant-numeric:tabular-nums; line-height:1; }
+#dock.selection .dock-item .di-ico .r47sz.sm{ font-size:12px; }
+#dock.selection .dock-item .di-ico .r47acol{ position:relative; display:grid; place-items:center; width:24px; height:24px; }
+#dock.selection .dock-item .di-ico .r47acol b{ font-size:15.5px; font-weight:700; line-height:1; margin-top:-4px; font-family:'Toss Product Sans',sans-serif; }
+#dock.selection .dock-item .di-ico .r47acol i{ position:absolute; left:1px; right:1px; bottom:0; height:4px; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(17,17,17,.16); }
+#dock.selection .dock-item .di-ico .r47b{ font-family:Georgia,'Times New Roman',serif; font-size:19px; font-weight:800; line-height:1; }
+#dock.selection .dock-item .di-ico .r47fx{ position:relative; width:24px; height:24px; display:grid; place-items:center; }
+#dock.selection .dock-item .di-ico .r47fx b{ position:absolute; left:3px; top:0.5px; font:800 17px Georgia,'Times New Roman',serif; line-height:1; color:transparent; -webkit-text-stroke:1.4px currentColor; }
+#dock.selection .dock-item .di-ico .r47fx em{ position:absolute; left:8.5px; top:5px; font:800 13.5px Georgia,'Times New Roman',serif; font-style:normal; line-height:1; color:currentColor; }
+
+/* ── ② 공통 시트 UI ──────────────────────────────────────────────── */
+#cxSheet .r47seg{ display:flex; width:100%; margin:0; }
+#cxSheet .r47seg button{ flex:1 1 0 !important; min-width:0 !important; padding:0 4px !important; }
+#cxSheet .r47seg button svg{ width:19px; height:19px; stroke-width:1.5; }
+#cxSheet .r47lab{ display:flex; align-items:center; justify-content:space-between; margin:10px 2px 6px; }
+#cxSheet .r47lab:first-child{ margin-top:2px; }
+#cxSheet .r47lab h4{ margin:0; font-size:13px; font-weight:700; letter-spacing:-.02em; color:#111111; }
+#cxSheet .r47lab span{ font-size:12px; font-weight:500; color:#6B7280; }
+#cxSheet .r47hint{ margin:10px 2px 2px; font-size:12px; font-weight:500; color:#6B7280; line-height:1.5; text-align:center; word-break:keep-all; }
+
+/* 서식 시트 — 1줄 B I U S aA / 2줄 정렬 4택 / 3줄 목록 3택 */
+#cxSheet .r47fmtrow{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; margin:2px 0 10px; }
+#cxSheet .r47fmtb{ height:46px; border-radius:12px; background:#FFFFFF; box-shadow:inset 0 0 0 1.5px #E5E7EB; color:#111111; display:grid; place-items:center; font-size:17px; font-weight:600; letter-spacing:-.01em; }
+#cxSheet .r47fmtb:active{ background:#F3F4F6; }
+#cxSheet .r47fmtb.on{ background:#111111; color:#FFFFFF; box-shadow:inset 0 0 0 1.5px #111111; }
+#cxSheet .r47fmtb b{ font-family:Georgia,'Times New Roman',serif; font-weight:800; font-size:18px; line-height:1; }
+#cxSheet .r47fmtb i{ font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:19px; line-height:1; }
+#cxSheet .r47fmtb u{ text-decoration:underline; text-underline-offset:2px; text-decoration-thickness:1.5px; }
+#cxSheet .r47fmtb s{ text-decoration:line-through; text-decoration-thickness:1.5px; }
+#cxSheet .r47fmtb .aa{ font-size:15.5px; font-weight:700; letter-spacing:-.02em; }
+
+/* 글자 크기 시트 — 퀵 칩 */
+#cxSheet .r47chips{ display:flex; align-items:center; gap:6px; overflow-x:auto; padding:2px 2px 4px; margin-top:8px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+#cxSheet .r47chips::-webkit-scrollbar{ display:none; }
+#cxSheet .r47chip{ flex:0 0 auto; height:32px; padding:0 12px; border-radius:999px; background:#FFFFFF; box-shadow:inset 0 0 0 1px #E5E7EB; font-size:12.5px; font-weight:650; color:#111111; font-variant-numeric:tabular-nums; }
+#cxSheet .r47chip.on{ background:#111111; color:#FFFFFF; box-shadow:inset 0 0 0 1px #111111; }
+#cxSheet .r47chip:active{ background:#F3F4F6; }
+
+/* 효과 시트 — 컴팩트 4열 그리드 (타일 68px) */
+#cxSheet .r47fxg{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
+#cxSheet .r47fxt{ height:68px; min-height:68px !important; max-height:68px !important; border-radius:12px; background:#F6F6F7 !important; border:1.5px solid transparent !important; color:#111111 !important; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; }
+#cxSheet .r47fxt.on{ background:#FFFFFF !important; border-color:#111111 !important; }
+#cxSheet .r47fxt .r39FxArt{ height:30px !important; font-size:21px !important; display:grid; place-items:center; }
+#cxSheet .r47fxt b{ font-size:10.5px !important; font-weight:600 !important; letter-spacing:-.045em !important; color:#4B5563 !important; white-space:nowrap; line-height:1.1; }
+#cxSheet .r47fxt.on b{ color:#111111 !important; font-weight:700 !important; }
+#cxSheet .r47fx-detail{ margin-top:2px; padding-top:2px; border-top:1px solid #EDEFF2; }
+#cxSheet .r47fx-detail .cxslider{ margin:2px 2px 14px; }
+/* 효과 시트는 전 효과 타일이 첫 화면에 다 보이도록 높이 여유 */
+#cxSheet[data-r47kind="r47fx"]{ max-height:74dvh; }
+html body.cx-editing #cxSheet[data-r47kind="r47fx"]{ max-height:calc(100dvh - var(--r47kbh, 68px) - 96px); }
+
+/* 미세 이동 시트 */
+#cxSheet .r47pad{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; padding:6px 2px 2px; }
+#cxSheet .r47pk{ height:58px; border-radius:14px; background:#F6F6F7; color:#111111; display:grid; place-items:center; box-shadow:inset 0 0 0 1px #ECEEF1; }
+#cxSheet .r47pk:active{ background:#E5E7EB; }
+#cxSheet .r47pk svg{ width:24px; height:24px; stroke-width:1.6; }
+#cxSheet .r47pk.mid{ background:#FFFFFF; box-shadow:none; font-size:13px; font-weight:800; color:#111111; font-variant-numeric:tabular-nums; }
+#cxSheet .r47pinfo{ margin:10px 2px 0; text-align:center; font-size:12px; font-weight:600; color:#6B7280; font-variant-numeric:tabular-nums; }
+
+/* 글꼴 시트 */
+#cxSheet .r47fq{ display:flex; align-items:center; gap:8px; height:44px; padding:0 12px; border-radius:12px; background:#F4F4F5; margin:2px 0 8px; }
+#cxSheet .r47fq svg{ width:18px; height:18px; color:#6B7280; flex:none; }
+#cxSheet .r47fq input{ flex:1; min-width:0; border:0; background:transparent; font-size:15px; font-weight:500; color:#111111; outline:none; padding:0; }
+#cxSheet .r47fq input::placeholder{ color:#6B7280; }
+#cxSheet .r47all{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 2px 4px; }
+#cxSheet .r47all b{ display:block; font-size:14px; font-weight:650; color:#111111; letter-spacing:-.01em; }
+#cxSheet .r47all span{ display:block; margin-top:2px; font-size:11.5px; font-weight:500; color:#6B7280; }
+#cxSheet .r47flist .cxfrow{ padding:11px 4px; }
+#cxSheet .r47flist .cxfrow .cfr-name{ font-size:20px; }
+#cxSheet .r47fempty{ padding:18px 4px; text-align:center; font-size:13px; font-weight:500; color:#6B7280; }
+#cxSheet .r47fsec.off{ display:none; }
+
+/* 색상 시트 스와치 선택 링 */
+#cxSheet .cxgrid .cxsw.on{ box-shadow:0 0 0 2px #FFFFFF, 0 0 0 3.5px #111111, inset 0 0 0 1px rgba(16,24,40,.05) !important; }
+
+/* ── ③ 키보드 위 편집 바 ─────────────────────────────────────────── */
+#cxKb .r39kb-row{ gap:2px; }
+#cxKb .cxk.r47done{ position:sticky; left:0; z-index:3; background:#FFFFFF; box-shadow:8px 0 8px -8px rgba(0,0,0,.16); padding-right:10px; margin-right:2px; min-width:54px; }
+#cxKb .cxk .r47kbsz{ font-size:16px; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; line-height:1; }
+#cxKb .cxk .r47kbcol{ position:relative; display:grid; place-items:center; width:22px; height:22px; }
+#cxKb .cxk .r47kbcol b{ font-size:16px; font-weight:800; line-height:1; margin-top:-3px; }
+#cxKb .cxk .r47kbcol i{ position:absolute; left:1px; right:1px; bottom:0; height:4px; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(17,17,17,.16); }
+#cxKb .cxk .r47kbfont{ display:inline-flex; align-items:baseline; line-height:1; }
+#cxKb .cxk .r47kbfont b{ font-family:Georgia,'Times New Roman',serif; font-size:16px; font-weight:700; }
+#cxKb .cxk .r47kbfont i{ font-style:normal; font-family:'Toss Product Sans',sans-serif; font-size:13.5px; font-weight:600; }
+#cxKb .cxk .r47kbba{ font-family:Georgia,'Times New Roman',serif; font-size:19px; font-weight:800; line-height:1; }
+#cxKb .cxk .r47kbbi{ font-family:Georgia,'Times New Roman',serif; font-size:19px; font-style:italic; line-height:1; }
+#cxKb .cxk .r47kbbu{ font-size:18px; font-weight:700; text-decoration:underline; line-height:1; }
+#cxKb .cxk .r47kbs{ font-size:18px; font-weight:700; text-decoration:line-through; line-height:1; }
+#cxKb .cxk .r47kbcase{ font-size:15px; font-weight:800; letter-spacing:-.02em; line-height:1; }
+#cxKb .cxk .r47kbico{ display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.02; font-size:11px; font-weight:800; letter-spacing:-.04em; }
+#cxKb .cxk .r47kbhl{ width:22px; height:22px; }
+
+/* 편집 중 시트는 키보드 바 위로 (바 높이는 --r47kbh 로 실측) */
+html body.cx-editing #cxSheet{ bottom:var(--r47kbh, 68px) !important; max-height:58dvh; border-radius:22px 22px 0 0; }
+html body.cx-editing #cxSheet .cxsbody{ padding-bottom:14px; }
+/* 편집 중 시트·팝오버가 열리면 글자 옆 복사/붙여넣기 바는 잠시 숨김 (시트 조작 가림 방지) */
+html body.cx-editing:has(#cxSheet.on) #r39TextBar{ display:none !important; }
+html body.cx-editing:has(#cxPop.on) #r39TextBar{ display:none !important; }
+html body.cx-editing:has(#cxSheet.on) #txOverlay .tx-pop,
+html body.cx-editing:has(#cxPop.on) #txOverlay .tx-pop{ display:none !important; }
+</style>
+
+<script id="r47-js">
+/* ============================================================================
+   R47 · 2026-12-26 — 캔바 모바일 기준 텍스트 에딧 전면 재설계
+   · 하단 바: 편집 · 글꼴 · 글자 크기 · 색상 · 서식 · 간격 · 효과 · 애니메이션 ·
+     투명도 · 위치 · 미세 이동 · 복제 · 잠금 · 삭제 · 더보기
+   · 서식 시트: B I U S aA / 정렬 4택 / 목록 3택 (한 시트에서 1초 컷)
+   · 글자 크기: − 숫자 + 스테퍼 · 슬라이더 · 퀵 칩(14·18·24·32·48·64·96)
+   · 색상: 현재 색/HEX · 직접 고르기 · 투명 · 최근/이 디자인/브랜드/기본 스와치
+   · 간격: 글자 간격 · 줄 간격 · 텍스트 상자에 맞추기
+   · 효과: 스타일 9 / 배경 / 모양 — 4열 컴팩트 그리드(타일 68px) + 펼침 세부 조절
+   · 미세 이동: 1px·10px 방향 패드
+   · 글꼴: 검색 · 최근 · 추천 · 내 글꼴 + 업로드 · 모든 텍스트에 적용
+   · 투명도: 기존 시트(겹친 부분 뚫기 스위치) 유지
+   · 키보드 위 편집 바: 완료 | 글꼴·크기·색상 | B I U S aA | 정렬·목록 | 간격·효과·투명도·형광펜
+     — 편집 세션(포커스·캐럿·부분 선택 runs)을 끊지 않고 시트를 바 위에 띄운다
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.__R47) return;
+  var R47 = window.__R47 = { ver: 1 };
+  var doc = document;
+  function Q(s, r) { try { return (r || doc).querySelector(s); } catch (e) { return null; } }
+  function QA(s, r) { try { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); } catch (e) { return []; } }
+  function cl(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function cxapi() { return window.__cx; }
+  function selText() { try { var el = selEl(); return (el && el.type === 'text') ? el : null; } catch (e) { return null; } }
+  function closeIcon() { return ic('close', 'ico'); }
+  function repaintAll() { try { renderAll(); } catch (e) {} try { scheduleSave(); } catch (e) {} }
+  function sheetKind() { var c = cxapi(); return (c && c.CX && c.CX.sheet && c.CX.sheet.kind) || ''; }
+  function sheetOpen(kind) { return sheetKind() === kind; }
+  function setRangeP(r) {
+    if (!r) return;
+    var mn = parseFloat(r.min || 0), mx = parseFloat(r.max || 100), v = parseFloat(r.value);
+    var p = mx > mn ? ((v - mn) / (mx - mn)) * 100 : 0;
+    r.style.setProperty('--p', cl(isFinite(p) ? p : 0, 0, 100) + '%');
+  }
+  function histRange(inp, onVal) {
+    if (!inp) return;
+    var pushed = false, dragIdx = -1;
+    var settle = function () {
+      if (!pushed) return;
+      pushed = false;
+      try {
+        var h = S.history;
+        if (dragIdx >= 0 && h && h.stack) {
+          var base = dragIdx; dragIdx = -1;
+          var snap = snapshot(), prev = h.stack[base];
+          h.stack = h.stack.slice(0, base + 1);
+          if (!prev || JSON.stringify(prev) !== JSON.stringify(snap)) { h.stack.push(snap); h.idx = h.stack.length - 1; } else { h.idx = base; }
+          updateUndoUI();
+        }
+      } catch (e) {}
+      try { scheduleSave(); } catch (e) {}
+    };
+    inp.addEventListener('input', function () {
+      if (!pushed) { try { dragIdx = S.history.idx; } catch (e) {} try { pushHistory(); } catch (e) {} pushed = true; }
+      setRangeP(inp);
+      onVal(parseFloat(inp.value));
+    });
+    inp.addEventListener('change', function () { setRangeP(inp); onVal(parseFloat(inp.value)); settle(); });
+    inp.addEventListener('pointerup', settle);
+    inp.addEventListener('touchend', settle, { passive: true });
+  }
+
+  /* ── 편집 세션(포커스·캐럿·부분 선택) 유지 도우미 ───────────────── */
+  function edNodeOf(el) { return Q('#pageEl [data-id="' + el.id + '"]'); }
+  function isEditing(el) { return !!(el && S.editing && S.editing === el.id && !S.arcEdit); }
+  function getEditSel(el) {
+    if (!isEditing(el)) return null;
+    var node = edNodeOf(el); if (!node) return null;
+    try {
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return null;
+      var r = sel.getRangeAt(0);
+      if (!node.contains(r.commonAncestorContainer)) return null;
+      var pr = doc.createRange(); pr.selectNodeContents(node);
+      var a = pr.cloneRange(); a.setEnd(r.startContainer, r.startOffset);
+      var b = pr.cloneRange(); b.setEnd(r.endContainer, r.endOffset);
+      var s = a.toString().length, e = b.toString().length;
+      if (s > e) { var t = s; s = e; e = t; }
+      return { start: s, end: e, collapsed: s === e };
+    } catch (err) { return null; }
+  }
+  function setNodeSel(node, start, end) {
+    try {
+      var w = doc.createTreeWalker(node, NodeFilter.SHOW_TEXT, null, false);
+      var range = doc.createRange(); var pos = 0, setS = false, setE = false, n;
+      while ((n = w.nextNode())) {
+        var len = n.nodeValue.length, nS = pos, nE = pos + len;
+        if (!setS && start <= nE) { range.setStart(n, Math.max(0, start - nS)); setS = true; }
+        if (setS && end <= nE) { range.setEnd(n, Math.max(0, end - nS)); setE = true; break; }
+        pos = nE;
+      }
+      if (!setS) return;
+      if (!setE) { try { range.setEnd(node, node.childNodes.length); } catch (e) {} }
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    } catch (e) {}
+  }
+  function collapseCaretEnd(node) {
+    try {
+      var r = doc.createRange(); r.selectNodeContents(node); r.collapse(false);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+  }
+  var lastSel = null;
+  function rememberSel(el) { try { var s = getEditSel(el); if (s) lastSel = { id: el.id, start: s.start, end: s.end, collapsed: s.collapsed }; } catch (e) {} }
+  function keepEditFocus(el, sel) {
+    if (!isEditing(el)) return;
+    var node = edNodeOf(el); if (!node) return;
+    try { node.focus({ preventScroll: true }); } catch (e) {}
+    var use = (sel && sel.id === el.id) ? sel : lastSel;
+    if (use && use.id === el.id) {
+      if (use.collapsed) setNodeSel(node, use.start, use.start);
+      else setNodeSel(node, use.start, use.end);
+    }
+  }
+  function partialNow(el) {
+    try { return !!(el && isEditing(el) && window.__r40 && window.__r40.partialSel && window.__r40.partialSel(el)); } catch (e) { return false; }
+  }
+
+  function toggleSheet(kind, build) {
+    var c = cxapi(); if (!c) return;
+    if (sheetOpen(kind)) { c.closeSheet(); keepEditFocus(selText()); return; }
+    var el = selText(); if (!el) return;
+    if (el.locked) { try { toast('잠긴 요소예요 · 레이어에서 잠금을 풀면 고칠 수 있어요'); } catch (e) {} return; }
+    rememberSel(el);
+    try { var sh0 = Q('#cxSheet'); if (sh0) sh0.removeAttribute('data-r47kind'); } catch (e) {}
+    try { if (c.CX) c.CX.tool = null; } catch (e) {}
+    c.openSheet(build(el));
+  }
+  var activeSync = null;
+  function runActiveSync() { try { if (typeof activeSync === 'function') activeSync(); } catch (e) {} }
+
+  /* ── 목록 · 정렬 공통 ──────────────────────────────────────────── */
+  function justifyIco() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4.4 6h15.2M4.4 10h15.2M4.4 14h15.2M4.4 18h15.2"/></svg>';
+  }
+  function listModeOf(el) {
+    var lines = String(el.text || '').split('\n').filter(function (l) { return l.trim(); });
+    if (!lines.length) return 'none';
+    if (lines.every(function (l) { return l.indexOf('• ') === 0; })) return 'bullets';
+    if (lines.every(function (l) { return /^\d+\.\s/.test(l); })) return 'numbers';
+    return 'none';
+  }
+  function stripListText(text) {
+    return String(text || '').split('\n').map(function (l) { return l.replace(/^•\s/, '').replace(/^\d+\.\s/, ''); }).join('\n');
+  }
+  function setListMode(el, mode) {
+    var cur = listModeOf(el);
+    if (cur === mode) return;
+    try { pushHistory(); } catch (e) {}
+    var lines = stripListText(el.text).split('\n');
+    if (mode === 'none') el.text = lines.join('\n');
+    else if (mode === 'bullets') el.text = lines.map(function (l) { return l.trim() ? '• ' + l : l; }).join('\n');
+    else el.text = lines.map(function (l, i) { return l.trim() ? (i + 1) + '. ' + l : l; }).join('\n');
+    if (el.runs && el.runs.length) { try { el.runs = null; } catch (e) {} }
+    if (isEditing(el)) {
+      var node = edNodeOf(el);
+      if (node) {
+        var tx = node.querySelector('.tx') || node;
+        tx.textContent = el.text;
+        node._r40runsig = '';
+        var h = Math.round(node.offsetHeight); if (h > 0) el.h = h;
+        try { if (window.clearTextCaches) window.clearTextCaches(); } catch (e) {}
+        try { updateSelBox(); } catch (e) {}
+        keepEditFocus(el);
+        collapseCaretEnd(node);
+        try { placeTextBar(); } catch (e) {}
+        try { scheduleSave(); } catch (e) {}
+        return;
+      }
+    }
+    repaintAll();
+  }
+  function alignButtonsHTML(el) {
+    var cur = el.align || 'left';
+    var opts = [['left', '왼쪽 정렬'], ['center', '가운데 정렬'], ['right', '오른쪽 정렬'], ['justify', '양쪽 맞춤']];
+    return opts.map(function (o) {
+      var icn = o[0] === 'justify' ? justifyIco() : ic('align' + o[0][0].toUpperCase() + o[0].slice(1), 'ico-sm');
+      return '<button type="button" class="' + (cur === o[0] ? 'on' : '') + '" data-cx="fmt" data-cv="align-' + o[0] + '" aria-label="' + o[1] + '">' + icn + '</button>';
+    }).join('');
+  }
+  function listButtonsHTML(el) {
+    var cur = listModeOf(el);
+    return [['none', '없음'], ['bullets', '글머리'], ['numbers', '번호']].map(function (o) {
+      return '<button type="button" class="' + (cur === o[0] ? 'on' : '') + '" data-r47list="' + o[0] + '" aria-label="' + o[1] + ' 목록">' + o[1] + '</button>';
+    }).join('');
+  }
+
+  /* ── 서식 시트 (B I U S aA · 정렬 4택 · 목록 3택) ───────────────── */
+  function formatState(el) {
+    return { bold: (el.weight || 400) >= 700, italic: !!el.italic, underline: !!el.underline, strike: !!el.strike, upper: !!el.upper, align: el.align || 'left', list: listModeOf(el) };
+  }
+  function buildFormatSheet(el) {
+    var on = function (b) { return b ? ' on' : ''; };
+    return {
+      kind: 'r47format', title: '서식', left: closeIcon(),
+      body:
+        '<div class="r47fmtrow">' +
+          '<button type="button" class="r47fmtb' + on(el.weight >= 700) + '" data-cx="fmt" data-cv="bold" aria-label="굵게"><b>B</b></button>' +
+          '<button type="button" class="r47fmtb' + on(el.italic) + '" data-cx="fmt" data-cv="italic" aria-label="기울임"><i>I</i></button>' +
+          '<button type="button" class="r47fmtb' + on(el.underline) + '" data-cx="fmt" data-cv="underline" aria-label="밑줄"><u>U</u></button>' +
+          '<button type="button" class="r47fmtb' + on(el.strike) + '" data-cx="fmt" data-cv="strike" aria-label="취소선"><s>S</s></button>' +
+          '<button type="button" class="r47fmtb' + on(el.upper) + '" data-cx="fmt" data-cv="upper" aria-label="대소문자"><span class="aa">aA</span></button>' +
+        '</div>' +
+        '<div class="r47lab"><h4>정렬</h4></div>' +
+        '<div class="seg r47seg" role="group" aria-label="정렬">' + alignButtonsHTML(el) + '</div>' +
+        '<div class="r47lab"><h4>목록</h4></div>' +
+        '<div class="seg r47seg" role="group" aria-label="목록">' + listButtonsHTML(el) + '</div>' +
+        '<div class="r47hint" data-r47selhint style="display:none">선택한 글자에만 적용돼요.</div>',
+      onMount: function (s) {
+        function sync(overrideBtn) {
+          var t = selText(); if (!t) return;
+          var st = formatState(t);
+          QA('.r47fmtb', s).forEach(function (b) {
+            if (b === overrideBtn) return;
+            b.classList.toggle('on', !!st[b.dataset.cv]);
+          });
+          QA('[data-cx="fmt"][data-cv^="align-"]', s).forEach(function (b) { b.classList.toggle('on', b.dataset.cv === 'align-' + st.align); });
+          QA('[data-r47list]', s).forEach(function (b) { b.classList.toggle('on', b.dataset.r47list === st.list); });
+          var hint = Q('[data-r47selhint]', s);
+          if (hint) hint.style.display = partialNow(t) ? '' : 'none';
+        }
+        activeSync = function () { sync(); };
+        s.addEventListener('click', function (e) {
+          var lb = e.target.closest && e.target.closest('[data-r47list]');
+          if (lb) {
+            var t0 = selText(); if (!t0) return;
+            setListMode(t0, lb.dataset.r47list);
+            try { haptic(5); } catch (err) {}
+            setTimeout(function () { sync(); }, 0);
+            return;
+          }
+          var fb = e.target.closest && e.target.closest('.r47fmtb');
+          if (fb) {
+            var wasPartial = partialNow(selText());
+            var autoState = fb.classList.contains('on');
+            setTimeout(function () {
+              var t = selText(); if (!t) return;
+              sync(fb);
+              if (wasPartial && fb.dataset.cv !== 'upper') {
+                /* 부분 선택은 runs 에만 적용되므로 누른 버튼은 직접 토글 */
+                fb.classList.toggle('on', !autoState);
+                var hint = Q('[data-r47selhint]', s); if (hint) hint.style.display = '';
+              }
+            }, 0);
+            try { haptic(5); } catch (err) {}
+          }
+        });
+      }
+    };
+  }
+  ACTIONS.r45format = function () { toggleSheet('r47format', buildFormatSheet); };
+
+  /* ── 정렬 시트 (키보드 바 → 정렬) ───────────────────────────────── */
+  ACTIONS.r45align = function () {
+    toggleSheet('r45align', function (el) {
+      return {
+        kind: 'r45align', title: '정렬', left: closeIcon(),
+        body: '<div class="seg r47seg" role="group" aria-label="정렬">' + alignButtonsHTML(el) + '</div>' +
+              '<div class="r47hint">선택한 텍스트의 정렬 방식을 정해요.</div>',
+        onMount: function (s) {
+          function sync() {
+            var t = selText(); if (!t) return;
+            QA('[data-cx="fmt"][data-cv^="align-"]', s).forEach(function (b) { b.classList.toggle('on', b.dataset.cv === 'align-' + (t.align || 'left')); });
+          }
+          activeSync = sync;
+          s.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('[data-cx="fmt"]')) { setTimeout(sync, 0); try { haptic(5); } catch (err) {} }
+          });
+        }
+      };
+    });
+  };
+
+  /* ── 목록 시트 (키보드 바 → 목록) ───────────────────────────────── */
+  ACTIONS.r45list = function () {
+    toggleSheet('r45list', function (el) {
+      return {
+        kind: 'r45list', title: '목록', left: closeIcon(),
+        body: '<div class="seg r47seg" role="group" aria-label="목록">' + listButtonsHTML(el) + '</div>' +
+              '<div class="r47hint">없음 · 글머리 · 번호 중에서 골라요.</div>',
+        onMount: function (s) {
+          function sync() {
+            var t = selText(); if (!t) return;
+            var cur = listModeOf(t);
+            QA('[data-r47list]', s).forEach(function (b) { b.classList.toggle('on', b.dataset.r47list === cur); });
+          }
+          activeSync = sync;
+          s.addEventListener('click', function (e) {
+            var lb = e.target.closest && e.target.closest('[data-r47list]');
+            if (!lb) return;
+            var t0 = selText(); if (!t0) return;
+            setListMode(t0, lb.dataset.r47list);
+            try { haptic(5); } catch (err) {}
+            setTimeout(sync, 0);
+          });
+        }
+      };
+    });
+  };
+
+  /* ── 글자 크기 시트 ────────────────────────────────────────────── */
+  var R47_SIZES = [14, 18, 24, 32, 48, 64, 96];
+  ACTIONS.r45size = function () {
+    toggleSheet('r45size', function (el) {
+      var v = Math.round(el.size || 32);
+      return {
+        kind: 'r45size', title: '글자 크기', left: closeIcon(),
+        body:
+          '<div class="r45sizeRow">' +
+            '<button type="button" class="r45step" data-r45sz="-1" aria-label="글자 크기 줄이기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5.4 12h13.2"/></svg></button>' +
+            '<input class="r45sizeIn" id="r45SizeIn" type="number" inputmode="numeric" min="6" max="400" value="' + v + '" aria-label="글자 크기">' +
+            '<button type="button" class="r45step" data-r45sz="1" aria-label="글자 크기 늘리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5.4 12h13.2M12 5.4v13.2"/></svg></button>' +
+          '</div>' +
+          '<div class="r47chips" role="group" aria-label="자주 쓰는 크기">' +
+            R47_SIZES.map(function (n) {
+              return '<button type="button" class="r47chip' + (v === n ? ' on' : '') + '" data-r47szq="' + n + '">' + n + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="cxslider" style="margin-top:8px"><input class="cxrng" id="r45SizeR" type="range" min="8" max="320" step="1" value="' + v + '" aria-label="글자 크기 슬라이더"></div>' +
+          '<div class="r45hint">글자 크기를 바꾸면 텍스트 상자도 글자에 맞춰 함께 커지거나 작아져요.</div>',
+        onMount: function (s) {
+          var r = Q('#r45SizeR', s), n = Q('#r45SizeIn', s);
+          setRangeP(r);
+          function syncChips() {
+            var t = selText(); if (!t) return;
+            var cur = Math.round(t.size || 32);
+            QA('[data-r47szq]', s).forEach(function (b) { b.classList.toggle('on', parseInt(b.dataset.r47szq, 10) === cur); });
+          }
+          function applySize(val) {
+            var t = selText(); if (!t) return;
+            var sz = cl(Math.round(val), 6, 400);
+            if (Math.round(t.size || 32) === sz) { syncChips(); return; }
+            t.size = sz;
+            if (t.curve && t.curve.on) t.h = curveHeight(t);
+            r.value = cl(t.size, 8, 320); n.value = t.size; setRangeP(r);
+            syncChips();
+            if (isEditing(t)) {
+              try { if (window.__R42 && window.__R42.fitEl) window.__R42.fitEl(t, { shiftAnchor: false }); } catch (e) {}
+              var node = edNodeOf(t);
+              if (node) {
+                node.style.fontSize = t.size + 'px';
+                try { if (window.syncElBox) window.syncElBox(node, t); } catch (e) {}
+                var oh = Math.round(node.offsetHeight); if (oh > 0) t.h = oh;
+              }
+              try { updateSelBox(); } catch (e) {}
+              try { scheduleSave(); } catch (e) {}
+            } else repaintAll();
+            if (R47._kbEl) { try { syncKbStates(R47._kbEl); } catch (e) {} }
+          }
+          activeSync = syncChips;
+          QA('[data-r45sz]', s).forEach(function (b) {
+            b.addEventListener('click', function () {
+              var t = selText(); if (!t) return;
+              pushHistory();
+              applySize((t.size || 32) + parseFloat(b.dataset.r45sz) * 1);
+              try { haptic(4); } catch (e) {}
+            });
+          });
+          QA('[data-r47szq]', s).forEach(function (b) {
+            b.addEventListener('click', function () {
+              var t = selText(); if (!t) return;
+              pushHistory();
+              applySize(parseInt(b.dataset.r47szq, 10));
+              try { haptic(5); } catch (e) {}
+            });
+          });
+          histRange(r, function (v) { applySize(v); });
+          n.addEventListener('change', function () {
+            var val = parseFloat(n.value);
+            var t = selText(); if (!t) return;
+            if (!isFinite(val)) { n.value = Math.round(t.size); return; }
+            pushHistory(); applySize(val);
+            keepEditFocus(t);
+          });
+          n.addEventListener('focus', function () { rememberSel(selText()); });
+        }
+      };
+    });
+  };
+
+  /* ── 간격 시트 ─────────────────────────────────────────────────── */
+  ACTIONS.r45spacing = function () {
+    toggleSheet('r45spacing', function (el) {
+      var ls = el.ls || 0, lh = el.lh || 1.3;
+      return {
+        kind: 'r45spacing', title: '간격', left: closeIcon(),
+        body:
+          '<div class="cxslider"><div class="cxslider-h"><span>글자 간격</span><b data-r45v="ls">' + (Math.round(ls * 10) / 10) + '</b></div>' +
+            '<input class="cxrng" type="range" data-r45s="ls" min="-20" max="40" step="0.1" value="' + ls + '" aria-label="글자 간격"></div>' +
+          '<div class="cxslider"><div class="cxslider-h"><span>줄 간격</span><b data-r45v="lh">' + (Math.round(lh * 100) / 100) + '</b></div>' +
+            '<input class="cxrng" type="range" data-r45s="lh" min="0.7" max="2.6" step="0.01" value="' + lh + '" aria-label="줄 간격"></div>' +
+          '<div class="cxlist">' +
+            '<button type="button" class="cxrowitem" data-r45="fitbox"><span class="cri-ico">' + ic('position', 'ico') + '</span><span class="cri-t">텍스트 상자에 맞추기</span></button>' +
+          '</div>',
+        onMount: function (s) {
+          QA('input[data-r45s]', s).forEach(function (r) {
+            var k = r.dataset.r45s;
+            setRangeP(r);
+            histRange(r, function (v) {
+              var t = selText(); if (!t) return;
+              if (k === 'ls') {
+                t.ls = cl(v, -20, 40);
+                t._lsSize = t.size; t._lsRaw = t.ls; t._lsEm = (t.ls || 0) / (t.size || 32);
+              } else t.lh = cl(v, 0.7, 2.6);
+              var lb = Q('[data-r45v="' + k + '"]', s);
+              if (lb) lb.textContent = k === 'ls' ? String(Math.round(t.ls * 10) / 10) : String(Math.round(t.lh * 100) / 100);
+              if (S.editing) {
+                var n = edNodeOf(t);
+                if (n) {
+                  n.style.letterSpacing = R39_LS_CSS(t); n.style.lineHeight = t.lh;
+                  var oh = Math.round(n.offsetHeight); if (oh > 0) t.h = oh;
+                }
+                try { updateSelBox(); } catch (e) {}
+                try { scheduleSave(); } catch (e) {}
+              } else repaintAll();
+            });
+          });
+          var fb = Q('[data-r45="fitbox"]', s);
+          if (fb) fb.addEventListener('click', function () {
+            var c = cxapi(); if (!c) return;
+            try { c.handle('act', 'fitbox'); } catch (e) {}
+            c.closeSheet(); repaintAll();
+          });
+        }
+      };
+    });
+  };
+
+  /* ── 색상 시트 ─────────────────────────────────────────────────── */
+  var R47_COLORS = [
+    '#000000', '#111111', '#3A3A3C', '#6C6C70', '#AEAEB2', '#D1D1D6', '#FFFFFF',
+    '#7F1D1D', '#DC2626', '#F87171', '#F59E0B', '#FBBF24', '#FDE68A', '#FFF7D6',
+    '#14532D', '#16A34A', '#4ADE80', '#0E7490', '#0EA5E9', '#7DD3FC', '#E0F2FE',
+    '#1E3A8A', '#1D4ED8', '#2563EB', '#93C5FD', '#C2185B', '#F472B6', '#FCE7F3',
+    '#78350F', '#B45309', '#D97706', '#0F766E', '#0D9488', '#2DD4BF', '#CCFBF1'
+  ];
+  function swGrid(list, cur) {
+    var cu = String(cur || '').toUpperCase();
+    return '<div class="cxgrid">' + list.map(function (c) {
+      var on = String(c).toUpperCase() === cu;
+      return '<button type="button" class="cxsw' + (on ? ' on' : '') + '" data-cx="setcolor" data-cv="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>';
+    }).join('') + '</div>';
+  }
+  function isTransparentColor(c) { var s = String(c || '').toLowerCase(); return s === 'transparent' || s.indexOf('rgba(0,0,0,0)') === 0 || s.indexOf('rgba(0, 0, 0, 0)') === 0; }
+  ACTIONS.r45color = function () {
+    toggleSheet('color', function (el) {
+      var cur = el.color || '#000000';
+      var dc = []; try { dc = docColors() || []; } catch (e) {}
+      dc = dc.filter(function (c) { return c && String(c).toLowerCase().indexOf('rgba') !== 0; }).slice(0, 21);
+      var rec = []; try { if (typeof RECENT !== 'undefined' && RECENT && RECENT.length) rec = RECENT.filter(function (c) { return c && String(c).toLowerCase().indexOf('rgba') !== 0; }).slice(0, 14); } catch (e) {}
+      var bc = []; try { bc = (S.brand && S.brand.colors || []).map(function (x) { return x.hex; }).filter(Boolean).slice(0, 14); } catch (e) {}
+      var cname = ''; try { cname = isTransparentColor(cur) ? '투명' : (cur.toUpperCase() === '#000000' ? '검은색' : cur.toUpperCase()); } catch (e) {}
+      var h = '';
+      h += '<div class="r45colorTop">' +
+        '<span class="r45curSw" style="background:' + esc(cur) + '"></span>' +
+        '<span class="r45curHex">' + esc(isTransparentColor(cur) ? '투명' : String(cur).toUpperCase()) + '</span>' +
+        '<button type="button" class="r45pickBtn" data-cx="act" data-ca="colorpicker">직접 고르기</button>' +
+        '</div>';
+      if (rec.length) h += '<div class="r45secH"><h4>최근 사용</h4></div>' + swGrid(rec, cur);
+      if (dc.length) h += '<div class="r45secH"><h4>이 디자인 색상</h4></div>' + swGrid(dc, cur);
+      if (bc.length) h += '<div class="r45secH"><h4>브랜드 키트</h4></div>' + swGrid(bc, cur);
+      h += '<div class="r45secH"><h4>기본 색상</h4></div>' + swGrid(R47_COLORS, cur);
+      h += '<div class="r45trRow"><button type="button" class="r45trChip" data-cx="setcolor" data-cv="rgba(0,0,0,0)">투명</button></div>';
+      return {
+        kind: 'color', title: '텍스트 색상', sub: cname, left: closeIcon(),
+        body: h,
+        onMount: function (s) {
+          function sync() {
+            var t = selText(); if (!t) return;
+            var col = t.color || '#000000';
+            var tr = isTransparentColor(col);
+            var sub = Q('.cxssub', s); if (sub) sub.textContent = tr ? '투명' : (String(col).toUpperCase() === '#000000' ? '검은색' : String(col).toUpperCase());
+            var sw = Q('.r45curSw', s); if (sw) sw.style.background = tr ? 'repeating-conic-gradient(#E5E7EB 0 25%, #fff 0 50%) 50%/10px 10px' : (col || '#000');
+            var hx = Q('.r45curHex', s); if (hx) hx.textContent = tr ? '투명' : String(col).toUpperCase();
+            QA('.cxsw[data-cx="setcolor"]', s).forEach(function (b) { b.classList.toggle('on', !tr && String(b.dataset.cv).toUpperCase() === String(col).toUpperCase()); });
+          }
+          activeSync = sync;
+          s.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('[data-cx="setcolor"]')) setTimeout(sync, 0);
+          });
+        }
+      };
+    });
+  };
+
+  /* ── 효과 시트 (스타일 9 · 배경 1 · 모양 1 — 4열 컴팩트) ───────── */
+  var R47_FX_GROUPS = [
+    ['스타일', [['none', '없음'], ['shadow', '그림자'], ['lift', '들뜸'], ['hollow', '속이 빈 글씨'], ['splice', '겹침'], ['outline', '외곽선'], ['echo', '메아리'], ['glitch', '글리치'], ['neon', '네온']]],
+    ['배경', [['box', '배경']]],
+    ['모양', [['curve', '곡선']]]
+  ];
+  function fxActive(el) {
+    if (el.tfx) return el.tfx;
+    if (el.curve && el.curve.on) return 'curve';
+    if (el.box && el.box.on) return 'box';
+    if (el.glow && el.glow.on) return 'neon';
+    if (el.outline && el.outline.on) return 'outline';
+    if (el.shadow && el.shadow.on) return 'shadow';
+    return 'none';
+  }
+  function fxColorOf(el) {
+    var act = fxActive(el);
+    if (act === 'box' && el.box) return el.box.color || '#FFFFFF';
+    if ((act === 'neon' || act === 'glitch') && el.glow && el.glow.on) return el.glow.color || '#000000';
+    if ((act === 'outline' || act === 'hollow') && el.outline && el.outline.on) return el.outline.color || '#000000';
+    if (el.shadow && el.shadow.on) { try { return shadowColorOf(el); } catch (e) { return el.shadow.color || '#000000'; } }
+    return '#000000';
+  }
+  function fxSlider(label, path, val, min, max, step, shown) {
+    return '<div class="cxslider"><div class="cxslider-h"><span>' + label + '</span><b data-r47fv="' + path + '">' + shown + '</b></div>' +
+      '<input class="cxrng" type="range" data-r47fxp="' + path + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + label + '"></div>';
+  }
+  function applyFxPath(el, path, v) {
+    if (path === 'opacity') { el.opacity = cl(v / 100, 0.01, 1); return; }
+    if (path === 'shadow.dist') { var sg = shadowDistAng(el); var a = (sg.ang || 0) * Math.PI / 180; el.shadow = el.shadow || {}; el.shadow.x = Math.round(v * Math.cos(a) * 100) / 100; el.shadow.y = Math.round(v * Math.sin(a) * 100) / 100; return; }
+    if (path === 'shadow.ang') { var sg2 = shadowDistAng(el); var a2 = v * Math.PI / 180; el.shadow = el.shadow || {}; el.shadow.x = Math.round((sg2.dist || 0) * Math.cos(a2) * 100) / 100; el.shadow.y = Math.round((sg2.dist || 0) * Math.sin(a2) * 100) / 100; return; }
+    if (path === 'shadow.alpha') { el.shadow = el.shadow || {}; el.shadow.color = withAlpha(shadowColorOf(el), v / 100); return; }
+    if (path === 'curve.amt') { el.curve = el.curve || { on: true, amt: 60 }; el.curve.on = v !== 0; el.curve.amt = v; el.h = curveHeight(el); return; }
+    setPath(el, path, v);
+  }
+  function buildFxSheet(el) {
+    var act = fxActive(el);
+    var sh = el.shadow || {}, gl = el.glow || {}, ol = el.outline || {}, bx = el.box || {};
+    var h = '';
+    R47_FX_GROUPS.forEach(function (g) {
+      h += '<div class="r47lab"><h4>' + g[0] + '</h4></div><div class="r47fxg">' + g[1].map(function (p) {
+        return '<button type="button" class="r39FxCard r47fxt' + (act === p[0] ? ' on' : '') + '" data-r47fx="' + p[0] + '" aria-label="' + p[1] + '">' +
+          '<span class="r39FxArt fx-' + p[0] + '">가</span><b>' + p[1] + '</b></button>';
+      }).join('') + '</div>';
+    });
+    var dl = '';
+    if (sh.on && (act === 'shadow' || act === 'lift' || act === 'echo' || act === 'splice' || act === 'glitch' || act === 'none')) {
+      var sg = { dist: 0, ang: 0 }; try { sg = shadowDistAng(el); } catch (e) {}
+      var al = 35; try { al = shadowAlphaOf(el); } catch (e) {}
+      dl += fxSlider('강도', 'shadow.blur', Math.round(sh.blur || 0), 0, 60, 1, Math.round(sh.blur || 0)) +
+        fxSlider('거리', 'shadow.dist', Math.round(sg.dist || 0), 0, 80, 1, Math.round(sg.dist || 0)) +
+        fxSlider('방향', 'shadow.ang', Math.round(sg.ang || 0), 0, 360, 1, Math.round(sg.ang || 0) + '°') +
+        fxSlider('진하기', 'shadow.alpha', Math.round(al), 0, 100, 1, Math.round(al) + '%');
+    }
+    if (gl.on && (act === 'neon' || act === 'glitch')) dl += fxSlider('네온 발광', 'glow.blur', Math.round(gl.blur || 22), 2, 60, 1, Math.round(gl.blur || 22));
+    if (ol.on && (act === 'outline' || act === 'hollow')) dl += fxSlider('외곽선 굵기', 'outline.width', ol.width || 3, 0, 24, 0.5, ol.width || 3);
+    if (bx.on && act === 'box') dl += fxSlider('박스 여백', 'box.pad', bx.pad || 18, 0, 80, 1, bx.pad || 18) + fxSlider('박스 둥글기', 'box.radius', bx.radius || 16, 0, 80, 1, bx.radius || 16);
+    if (el.curve && el.curve.on && act === 'curve') dl += fxSlider('곡률', 'curve.amt', el.curve.amt || 60, -100, 100, 1, Math.round(el.curve.amt || 60) + '%');
+    if (dl) h += '<div class="r47fx-detail"><div class="r47lab" style="margin-top:10px"><h4>세부 조절</h4><span>드래그로 미리보기</span></div>' + dl + '</div>';
+    else h += '<div class="r47hint">' + (act === 'none' ? '효과를 누르면 세부 조절이 이어서 나타나요' : '이 효과는 세부 조절이 없어요') + '</div>';
+    if (act !== 'none' && act !== 'curve') {
+      var curC = String(fxColorOf(el) || '').toUpperCase();
+      h += '<div class="r47lab"><h4>효과 색상</h4></div><div class="cxgrid r45fxSw">' +
+        ['#000000', '#111111', '#5A5A5A', '#AEAEB2', '#FFFFFF', '#DC2626', '#F59E0B', '#16A34A', '#0EA5E9', '#2563EB', '#0D9488'].map(function (c) {
+          return '<button type="button" class="cxsw' + (curC === c.toUpperCase() ? ' on' : '') + '" data-cx="fxcolor" data-cv="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>';
+        }).join('') + '</div>';
+    }
+    return h;
+  }
+  ACTIONS.r45fx = function () {
+    var c = cxapi(); if (!c) return;
+    if (sheetOpen('r47fx')) { c.closeSheet(); keepEditFocus(selText()); return; }
+    var el = selText(); if (!el) return;
+    rememberSel(el);
+    try { if (c.CX) c.CX.tool = null; } catch (e) {}
+    function reopen() {
+      var t2 = selText(); if (!t2) return;
+      c.openSheet({ kind: 'r47fx', title: '효과', left: closeIcon(), body: buildFxSheet(t2), onMount: mount });
+    }
+    function mount(s) {
+      try { s.setAttribute('data-r47kind', 'r47fx'); } catch (e) {}
+      activeSync = function () { /* 효과 시트는 재열기로 갱신 */ };
+      QA('[data-r47fx]', s).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = selText(); if (!t) return;
+          try { ACTIONS.r39tfx(b.dataset.r47fx); } catch (e) {}
+          reopen();
+          try { haptic(6); } catch (e) {}
+        });
+      });
+      QA('input[data-r47fxp]', s).forEach(function (r) {
+        var path = r.dataset.r47fxp;
+        setRangeP(r);
+        histRange(r, function (v) {
+          var t = selText(); if (!t) return;
+          applyFxPath(t, path, v);
+          var lb = Q('[data-r47fv="' + path + '"]', s);
+          if (lb) {
+            if (path === 'shadow.ang') lb.textContent = Math.round(v) + '°';
+            else if (path === 'shadow.alpha') lb.textContent = Math.round(v) + '%';
+            else if (path === 'curve.amt') lb.textContent = Math.round(v) + '%';
+            else if (path === 'opacity') lb.textContent = Math.round(v) + '%';
+            else lb.textContent = String(Math.round(v * 10) / 10);
+          }
+          repaintAll();
+        });
+      });
+      s.addEventListener('click', function (e) {
+        var sw = e.target.closest && e.target.closest('[data-cx="fxcolor"]');
+        if (!sw) return;
+        setTimeout(function () {
+          var t = selText(); if (!t) return;
+          if (t.box && t.box.on) { t.box.color = sw.dataset.cv; try { renderAll(); scheduleSave(); } catch (err) {} }
+          reopen();
+        }, 0);
+      });
+    }
+    c.openSheet({ kind: 'r47fx', title: '효과', left: closeIcon(), body: buildFxSheet(el), onMount: mount });
+  };
+
+  /* ── 미세 이동 시트 (1px · 10px 방향 패드) ─────────────────────── */
+  var nudgeStep = 1;
+  function nudgeArrows() {
+    var up = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.4"/><path d="m6.4 11 5.6-5.6 5.6 5.6"/></svg>';
+    var down = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13.6"/><path d="m6.4 13 5.6 5.6 5.6-5.6"/></svg>';
+    var left = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.4"/><path d="m11 6.4-5.6 5.6 5.6 5.6"/></svg>';
+    var right = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13.6"/><path d="m13 6.4 5.6 5.6-5.6 5.6"/></svg>';
+    return { up: up, down: down, left: left, right: right };
+  }
+  ACTIONS.r47nudge = function () {
+    var c = cxapi(); if (!c) return;
+    if (sheetOpen('r47nudge')) { c.closeSheet(); keepEditFocus(selText()); return; }
+    var el = selText(); if (!el) return;
+    if (el.locked) { try { toast('잠긴 요소예요 · 레이어에서 잠금을 풀면 고칠 수 있어요'); } catch (e) {} return; }
+    rememberSel(el);
+    try { if (c.CX) c.CX.tool = null; } catch (e) {}
+    var AR = nudgeArrows();
+    var body =
+      '<div class="seg r47seg" style="margin:2px 0 10px" role="group" aria-label="이동 거리">' +
+        '<button type="button" class="' + (nudgeStep === 1 ? 'on' : '') + '" data-r47nstep="1">1px</button>' +
+        '<button type="button" class="' + (nudgeStep === 10 ? 'on' : '') + '" data-r47nstep="10">10px</button>' +
+      '</div>' +
+      '<div class="r47pad">' +
+        '<span></span>' +
+        '<button type="button" class="r47pk" data-r47nudge="up" aria-label="위로">' + AR.up + '</button>' +
+        '<span></span>' +
+        '<button type="button" class="r47pk" data-r47nudge="left" aria-label="왼쪽으로">' + AR.left + '</button>' +
+        '<span class="r47pk mid" id="r47NudgeInfo">' + Math.round(el.x) + ' · ' + Math.round(el.y) + '</span>' +
+        '<button type="button" class="r47pk" data-r47nudge="right" aria-label="오른쪽으로">' + AR.right + '</button>' +
+        '<span></span>' +
+        '<button type="button" class="r47pk" data-r47nudge="down" aria-label="아래로">' + AR.down + '</button>' +
+        '<span></span>' +
+      '</div>' +
+      '<div class="r47pinfo">탭할 때마다 ' + nudgeStep + 'px씩 옮겨요 · 위치 ' + Math.round(el.x) + ', ' + Math.round(el.y) + '</div>';
+    c.openSheet({
+      kind: 'r47nudge', title: '미세 이동', left: closeIcon(), body: body,
+      onMount: function (s) {
+        s.addEventListener('click', function (e) {
+          var st = e.target.closest && e.target.closest('[data-r47nstep]');
+          if (st) {
+            nudgeStep = st.dataset.r47nstep === '10' ? 10 : 1;
+            QA('[data-r47nstep]', s).forEach(function (b) { b.classList.toggle('on', parseInt(b.dataset.r47nstep, 10) === nudgeStep); });
+            var t0 = selText();
+            var pi0 = Q('.r47pinfo', s); if (pi0 && t0) pi0.textContent = '탭할 때마다 ' + nudgeStep + 'px씩 옮겨요 · 위치 ' + Math.round(t0.x) + ', ' + Math.round(t0.y);
+            try { haptic(4); } catch (err) {}
+            return;
+          }
+          var b = e.target.closest && e.target.closest('[data-r47nudge]');
+          if (!b) return;
+          var t = selText(); if (!t) return;
+          var d = b.dataset.r47nudge;
+          var dx = d === 'left' ? -nudgeStep : d === 'right' ? nudgeStep : 0;
+          var dy = d === 'up' ? -nudgeStep : d === 'down' ? nudgeStep : 0;
+          try { pushHistory(); } catch (err) {}
+          t.x = Math.round((t.x || 0) + dx); t.y = Math.round((t.y || 0) + dy);
+          var node = edNodeOf(t);
+          if (isEditing(t) && node) {
+            try { if (window.applyElPos) window.applyElPos(t, t.x, t.y); else { node.style.left = t.x + 'px'; node.style.top = t.y + 'px'; } } catch (err) { node.style.left = t.x + 'px'; node.style.top = t.y + 'px'; }
+            try { updateSelBox(); } catch (err) {}
+          } else repaintAll();
+          var info = Q('#r47NudgeInfo', s); if (info) info.textContent = Math.round(t.x) + ' · ' + Math.round(t.y);
+          var pi = Q('.r47pinfo', s); if (pi) pi.textContent = '탭할 때마다 ' + nudgeStep + 'px씩 옮겨요 · 위치 ' + Math.round(t.x) + ', ' + Math.round(t.y);
+          try { haptic(4); } catch (err) {}
+          try { scheduleSave(); } catch (err) {}
+        });
+      }
+    });
+  };
+
+  /* ── 글꼴 시트 (검색 · 최근 · 추천 · 내 글꼴 · 모든 텍스트에 적용) ── */
+  function buildFontSheet(el) {
+    var curF = FX_FONT(el.font);
+    var all = FONTS.slice();
+    var recNames = [];
+    try {
+      curPage().elements.forEach(function (x) { if (x.type === 'text' && x.font) { var n = FX_FONT(x.font); if (recNames.indexOf(n) < 0) recNames.push(n); } });
+    } catch (e) {}
+    if (recNames.indexOf(curF) < 0) recNames.unshift(curF);
+    var rec = all.filter(function (f) { return recNames.indexOf(f.n) > -1; }).slice(0, 4);
+    if (!rec.length) rec = all.slice(0, 1);
+    var recos = all.filter(function (f) { return !f.custom; });
+    var mine = all.filter(function (f) { return !!f.custom; });
+    function row(f) {
+      var on = FX_FONT(f.n) === curF;
+      return '<button type="button" class="cxfrow' + (on ? ' on' : '') + '" data-cx="setfont" data-cv="' + esc(f.n) + '" data-r47fname="' + esc((String(f.l || '') + ' ' + String(f.n || '')).toLowerCase()) + '">' +
+        '<span class="cfr-name" style="font-family:\'' + esc(f.n) + '\',\'Toss Product Sans\',sans-serif">' + esc(f.l) + '</span>' +
+        (f.c ? '<span class="cfr-tag">' + esc(f.c) + (on ? ' · 적용 중' : '') + '</span>' : '') + '</button>';
+    }
+    var body =
+      '<div class="r47fq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.6 15.6 4.4 4.4"/></svg><input id="r47FontQ" type="text" placeholder="글꼴 검색" autocomplete="off" spellcheck="false" aria-label="글꼴 검색"></div>' +
+      '<div class="r47all"><div><b>모든 텍스트에 적용</b><span>이 디자인의 모든 텍스트에 같은 글꼴을 입혀요</span></div><div class="switch" data-r47fontall role="switch" aria-checked="false" aria-label="모든 텍스트에 적용"></div></div>' +
+      '<div class="r47fsec r47flist" data-r47fsec="recent"><div class="cxssec"><div class="cxssec-h"><h4>최근에 사용함</h4></div>' + rec.map(row).join('') + '</div></div>' +
+      '<div class="r47fsec r47flist" data-r47fsec="reco"><div class="cxssec"><div class="cxssec-h"><h4>추천 폰트</h4><button type="button" data-cx="act" data-ca="fontupload">내 글꼴 업로드</button></div>' + recos.map(row).join('') + '</div></div>' +
+      '<div class="r47fsec r47flist" data-r47fsec="mine"><div class="cxssec"><div class="cxssec-h"><h4>내 글꼴</h4><button type="button" data-cx="act" data-ca="fontupload">여러 개 업로드</button></div>' +
+        (mine.length ? mine.map(row).join('') : '<button type="button" class="cxrowitem" data-cx="act" data-ca="fontupload"><span class="cri-ico">' + ic('plus', 'ico-sm') + '</span><span class="cri-t">내 글꼴 업로드</span></button>') +
+      '</div></div>' +
+      '<div class="r47fempty" id="r47FontEmpty" hidden>검색 결과가 없어요</div>';
+    return {
+      kind: 'r47font', title: '글꼴', left: closeIcon(), body: body,
+      onMount: function (s) {
+        var allOn = false;
+        var sw = Q('[data-r47fontall]', s);
+        if (sw) sw.addEventListener('click', function () {
+          allOn = !allOn;
+          sw.classList.toggle('on', allOn);
+          sw.setAttribute('aria-checked', allOn ? 'true' : 'false');
+          try { haptic(5); } catch (e) {}
+        });
+        var q = Q('#r47FontQ', s);
+        if (q) {
+          q.addEventListener('focus', function () { rememberSel(selText()); });
+          q.addEventListener('input', function () {
+            var v = String(q.value || '').trim().toLowerCase();
+            var any = 0;
+            QA('[data-r47fsec]', s).forEach(function (sec) {
+              var vis = 0;
+              QA('[data-r47fname]', sec).forEach(function (b) {
+                var hit = !v || b.dataset.r47fname.indexOf(v) > -1;
+                b.style.display = hit ? '' : 'none';
+                if (hit) vis++;
+              });
+              sec.classList.toggle('off', vis === 0);
+              any += vis;
+            });
+            var em = Q('#r47FontEmpty', s); if (em) em.hidden = any > 0;
+          });
+        }
+        function markApplied(fam) {
+          QA('[data-r47fname]', s).forEach(function (x) {
+            var on = FX_FONT(x.dataset.cv) === FX_FONT(fam);
+            x.classList.toggle('on', on);
+            var tag = Q('.cfr-tag', x);
+            if (tag) { var base = tag.textContent.replace(/ · 적용 중$/, ''); tag.textContent = base + (on ? ' · 적용 중' : ''); }
+          });
+        }
+        s.addEventListener('click', function (e) {
+          var b = e.target.closest && e.target.closest('[data-cx="setfont"]');
+          if (!b) return;
+          var fam = b.dataset.cv;
+          if (allOn) {
+            e.preventDefault(); e.stopPropagation();
+            try { pushHistory(); } catch (err) {}
+            var n = 0;
+            try {
+              (S.project.pages || []).forEach(function (pg) {
+                (pg.elements || []).forEach(function (x) { if (x.type === 'text') { x.font = fam; n++; } });
+              });
+            } catch (err) {}
+            try { if (window.clearTextCaches) window.clearTextCaches(); } catch (err) {}
+            try { renderAll(); scheduleSave(); } catch (err) {}
+            try { toast('글꼴을 모든 텍스트 ' + n + '개에 적용했어요'); } catch (err) {}
+            try { haptic(6); } catch (err) {}
+            markApplied(fam);
+            return;
+          }
+          setTimeout(function () { markApplied(fam); }, 0);
+        });
+      }
+    };
+  }
+  ACTIONS.r47font = function () { toggleSheet('r47font', buildFontSheet); };
+  ACTIONS.r45font = function () { toggleSheet('r47font', buildFontSheet); };
+
+  /* ── 키보드 위 편집 바 상태 동기화 ────────────────────────────── */
+  function syncKbStates(el) {
+    R47._kbEl = el || null;
+    var row = Q('#r39KbRow'); if (!row || !el) return;
+    var sz = Q('[data-kbsize]', row); if (sz) sz.textContent = String(Math.round(el.size || 32));
+    var bar = Q('#r47KbColBar', row);
+    if (bar) {
+      var c = String(el.color || '#000000');
+      var tr = isTransparentColor(c);
+      bar.style.background = tr ? 'repeating-conic-gradient(#E5E7EB 0 25%,#fff 0 50%) 50%/6px 6px' : c;
+    }
+    var map = { bold: (el.weight || 400) >= 700, italic: !!el.italic, underline: !!el.underline, case: !!el.upper };
+    QA('.cxk', row).forEach(function (b) {
+      var ca = b.getAttribute('data-ca'), cv = b.getAttribute('data-cv');
+      var on = null;
+      if (ca && map[ca] != null) on = map[ca];
+      else if (cv === 'strike') on = !!el.strike;
+      if (on != null) b.classList.toggle('on', !!on);
+    });
+  }
+  window.__r47SyncKb = syncKbStates;
+  function updateKbHeight() {
+    var kb = doc.getElementById('cxKb'); if (!kb) return;
+    var h = kb.offsetHeight || 68;
+    doc.documentElement.style.setProperty('--r47kbh', Math.round(h) + 'px');
+  }
+
+  /* ── 이벤트: 편집 중 포커스 유지 (시트·카드·팝오버·키보드 바) ───── */
+  doc.addEventListener('pointerdown', function (e) {
+    if (!S.editing || S.arcEdit) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('input, textarea, select')) return;
+    if (t.closest('#cxSheet, #cxCard, #cxPop, #cxKb')) { e.preventDefault(); }
+  }, true);
+
+  /* ── 이벤트: 키보드 바 글꼴·색상 → 편집 세션 유지한 채 시트 열기 ── */
+  doc.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('[data-cx="kb"][data-ca]');
+    if (!t) return;
+    var ca = t.getAttribute('data-ca');
+    if (ca !== 'font' && ca !== 'color') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    rememberSel(selText());
+    try { if (ca === 'font') ACTIONS.r47font(); else ACTIONS.r45color(); } catch (err) {}
+  }, true);
+
+  /* ── 이벤트: 시트 닫기(X) 후 편집 포커스·선택 복원 ──────────────── */
+  doc.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-cx="sheetleft"], [data-cx="sheetclose"], [data-cx="sheetdone"], [data-cx="done"]');
+    if (!b) return;
+    try { var sh1 = Q('#cxSheet'); if (sh1) sh1.removeAttribute('data-r47kind'); } catch (err) {}
+    if (!S.editing) return;
+    setTimeout(function () { keepEditFocus(selText()); }, 40);
+  }, false);
+
+  /* ── 이벤트: kb 바·시트 조작 뒤 상태 동기화 ─────────────────────── */
+  doc.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('#cxKb .cxk, #cxSheet [data-cx], #cxSheet [data-r47list], #cxSheet [data-r47nudge], #cxSheet [data-r47nstep]');
+    if (!t) return;
+    setTimeout(function () {
+      try { syncKbStates(selText()); } catch (err) {}
+      try { runActiveSync(); } catch (err) {}
+    }, 24);
+  }, false);
+
+  /* ── 래퍼: 상태가 바뀔 때마다 kb 바 상태·높이 갱신 ──────────────── */
+  try {
+    var _u = window.updateSelBox;
+    window.updateSelBox = function () {
+      var r = _u.apply(this, arguments);
+      try { if (S.editing) syncKbStates(selText()); } catch (e) {}
+      return r;
+    };
+  } catch (e) {}
+  try {
+    var _ra = window.renderAll;
+    window.renderAll = function () {
+      var r = _ra.apply(this, arguments);
+      try { if (S.editing) { syncKbStates(selText()); updateKbHeight(); } } catch (e) {}
+      return r;
+    };
+  } catch (e) {}
+
+  function r47Init() {
+    var kb = doc.getElementById('cxKb');
+    if (kb) {
+      try {
+        new MutationObserver(function () {
+          try {
+            updateKbHeight();
+            if (kb.classList.contains('on')) syncKbStates(selText());
+          } catch (e) {}
+        }).observe(kb, { attributes: true, attributeFilter: ['class'], childList: true });
+      } catch (e) {}
+    }
+    try { updateKbHeight(); } catch (e) {}
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { setTimeout(r47Init, 30); });
+  else setTimeout(r47Init, 30);
+
+  R47.syncKbStates = syncKbStates;
+})();
+</script>
 </body>
 </html>
