@@ -40741,6 +40741,17 @@ html body #modalRoot .modal.r46exp .r49sz{ margin: 4px 0 0; }
 html body #modalRoot .modal.r46exp .r49sz-in{ height: 44px; font-size: 16px; }
 html body #modalRoot .modal.r46exp .r49sz-lock{ height: 44px; width: 44px; }
 
+/* ---------- 입체·효과(프로) 시트 — 값 칩 정리 ---------- */
+.r50pro .row{ align-items:center; }
+.r50pro .row .lbl{ flex:none; }
+.r50pro .row .ctl{ display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; flex:1 1 auto; overflow:hidden; }
+.r50pro .row .ctl .val{ flex:none; white-space:nowrap; }
+.r50pro .row .ctl .chip{ flex:none; }
+.r50pro .row .ctl .chip .cchip{ flex:none; }
+.r50hex{ white-space:nowrap; font-variant-numeric:tabular-nums; color:#111111; font-weight:600; }
+.r50pro .sec{ padding-bottom:6px; }
+.r50pro .sec-h{ margin:10px 0 6px; }
+
 /* ---------- 3D 원근 · 이중 그림자 : 값 칩 ---------- */
 .r50val{ font-variant-numeric: tabular-nums; }
 
@@ -42186,7 +42197,7 @@ html body #modalRoot .modal.r46exp .r49sz-lock{ height: 44px; width: 44px; }
       h += '<div class="row"><span class="lbl">높이</span><div class="ctl"><input type="range" min="5" max="100" step="1" value="' + ht + '" data-r50scrim="height" data-unit="%"><span class="val">' + ht + '%</span></div></div>';
     }
     h += '<div class="row"><span class="lbl">투명도</span><div class="ctl"><input type="range" min="0" max="100" step="1" value="' + op + '" data-r50scrim="opacity" data-unit="%"><span class="val">' + op + '%</span></div></div>' +
-      '<div class="row"><span class="lbl">색</span><div class="ctl"><button type="button" class="chip" data-r50scrim="color" style="gap:6px"><span class="cchip" style="background:' + escHtml(sc.color || '#000000') + '"></span>' + escHtml(String(sc.color || '#000000').toUpperCase()) + '</button>' +
+      '<div class="row"><span class="lbl">색</span><div class="ctl"><button type="button" class="chip" data-r50scrim="color" style="gap:6px"><span class="cchip" style="background:' + escHtml(sc.color || '#000000') + '"></span><span class="r50hex">' + escHtml(String(sc.color || '#000000').toUpperCase()) + '</span></button>' +
       '<button type="button" class="chip" data-r50scrim="del">삭제</button></div></div>' +
       '<div class="r50note">사진 위에 깔아 흰 제목이 또렷하게 보이게 해요. 레이어 순서는 도크 ' + "'배치'" + '에서 바꿀 수 있어요.</div></div>';
     return h;
@@ -42210,7 +42221,7 @@ html body #modalRoot .modal.r46exp .r49sz-lock{ height: 44px; width: 44px; }
       var oc = (el.outline && el.outline.color) || '#FFFFFF';
       h += '<div class="sec r50sec"><div class="sec-h"><h3>깔끔한 외곽선</h3><span class="p-sub">바깥쪽 스트로크</span></div>' +
         '<div class="row"><span class="lbl">두께</span><div class="ctl"><input type="range" min="0" max="30" step="0.5" value="' + ow + '" data-r50p="outline.width" data-r50enable="outline" data-unit="px"><span class="val">' + ow + 'px</span></div></div>' +
-        '<div class="row"><span class="lbl">색</span><div class="ctl"><button type="button" class="chip" data-act="outlineColor" style="gap:6px"><span class="cchip" style="background:' + escHtml(oc) + '"></span>' + escHtml(String(oc).toUpperCase()) + '</button></div></div>' +
+        '<div class="row"><span class="lbl">색</span><div class="ctl"><span class="r50hex">' + escHtml(String(oc).toUpperCase()) + '</span><button type="button" class="chip" data-act="outlineColor" aria-label="외곽선 색"><span class="cchip" style="background:' + escHtml(oc) + '"></span></button></div></div>' +
         '<div class="r50note">글자 바깥쪽으로만 두께가 나와 사진 위에서도 글자가 또렷하게 보여요.</div></div>';
     }
     /* 이중 그림자 */
@@ -42221,7 +42232,7 @@ html body #modalRoot .modal.r46exp .r49sz-lock{ height: 44px; width: 44px; }
       h += rowP('흐림', 'shadow2.blur', num(s2.blur, 18), 0, 100, 1, '') +
         rowP('가로 이동', 'shadow2.x', num(s2.x, 6), -80, 80, 1, '') +
         rowP('세로 이동', 'shadow2.y', num(s2.y, 10), -80, 80, 1, '') +
-        '<div class="row"><span class="lbl">색</span><div class="ctl"><button type="button" class="chip" data-r50="shadow2.color" style="gap:6px"><span class="cchip" style="background:' + escHtml(s2.color || 'rgba(0,0,0,.45)') + '"></span>색 · ' + al + '%</button></div></div>';
+        '<div class="row"><span class="lbl">색</span><div class="ctl"><button type="button" class="chip" data-r50="shadow2.color" style="gap:6px"><span class="cchip" style="background:' + escHtml(s2.color || 'rgba(0,0,0,.45)') + '"></span><span class="r50hex">색 · ' + al + '%</span></button></div></div>';
     }
     h += '</div>';
     /* 3D 원근 + 기울기 */
@@ -42298,7 +42309,7 @@ html body #modalRoot .modal.r46exp .r49sz-lock{ height: 44px; width: 44px; }
         rowBg('위치 Y', 'gy', num(gg.y, 26), 0, 100, 1, '%') +
         rowBg('반경', 'gr', num(gg.r, 46), 5, 100, 1, '%') +
         rowBg('투명도', 'gop', Math.round(num(gg.opacity, 0.55) * 100), 0, 100, 1, '%') +
-        '<div class="row"><span class="lbl">색</span><div class="ctl"><button type="button" class="chip" data-r50bg="glowcolor" style="gap:6px"><span class="cchip" style="background:' + escHtml(gg.color || '#FFFFFF') + '"></span>' + escHtml(String(gg.color || '#FFFFFF').toUpperCase()) + '</button><button type="button" class="chip" data-r50bg="glowdel">삭제</button></div></div>';
+        '<div class="row"><span class="lbl">색</span><div class="ctl"><button type="button" class="chip" data-r50bg="glowcolor" style="gap:6px"><span class="cchip" style="background:' + escHtml(gg.color || '#FFFFFF') + '"></span><span class="r50hex">' + escHtml(String(gg.color || '#FFFFFF').toUpperCase()) + '</span></button><button type="button" class="chip" data-r50bg="glowdel">삭제</button></div></div>';
     }
     h += '</div>';
     h += '<div class="sec r50sec"><div class="sec-h"><h3>스크림 오버레이</h3><span class="p-sub">1탭 추가</span></div>' +
