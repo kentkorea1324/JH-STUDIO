@@ -17913,6 +17913,8 @@ function fxDrawSource(cx, im, tw, th) {
   const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
   cx.imageSmoothingEnabled = true;
   cx.imageSmoothingQuality = 'high';
+  /* R49 — SVG 는 목표 크기로 한 번에 그려야 벡터 그대로 선명하게 래스터화된다 (단계 확대는 오히려 뭉갠다) */
+  if (fxIsVectorSrc(im.src)) { cx.drawImage(im, 0, 0, tw, th); return; }
   if (tw <= w + 0.5 && th <= h + 0.5) { cx.drawImage(im, 0, 0, tw, th); return; }
   let src = im, cw = w, ch = h;
   for (let step = 0; step < 4; step++) {
@@ -17942,7 +17944,8 @@ function fxTargetDims(el, maxSide) {
   if (!im || !im.complete || !im.naturalWidth) return null;
   const nw = im.naturalWidth, nh = im.naturalHeight;
   const cap = Math.max(1, maxSide || 760);
-  const eff = fxRasterEdgeFor(nw, nh, cap);
+  /* R49 — SVG(벡터)는 원본이 24px 여도 해상도 상한이 없다 : 2배 상한에 묶지 않고 목표 해상도로 굽는다 */
+  const eff = fxIsVectorSrc(el.src) ? cap : fxRasterEdgeFor(nw, nh, cap);
   const s = eff / Math.max(nw, nh);
   return { W: Math.max(1, Math.round(nw * s)), H: Math.max(1, Math.round(nh * s)) };
 }
@@ -17964,9 +17967,13 @@ function fxCanvasFor(el, maxSide) {
   return fxProcess(c, adjOf(el), el);
 }
 
+function fxIsVectorSrc(src) { return /^data:image\/svg/i.test(String(src || '')); }
 function fxEncodeFor(el) {
-  const png = /^data:image\/(png|webp)/.test(el.src);
-  return { png: png, mime: png ? 'image/png' : 'image/jpeg', q: png ? undefined : 0.94 };
+  /* R49 — 알파가 살아 있을 수 있는 원본(PNG·WebP·GIF·SVG)은 절대 JPEG로 굽지 않는다.
+     예전엔 SVG 를 JPEG 로 인코딩해 투명한 부분이 검정(#000000) 사각형으로 덮였다 */
+  const s = String((el && el.src) || '');
+  const jpeg = /^data:image\/jpe?g[;,]/i.test(s);
+  return { png: !jpeg, mime: jpeg ? 'image/jpeg' : 'image/png', q: jpeg ? 0.94 : undefined };
 }
 
 /* ---------- 웹 워커 : 픽셀 연산 + (가능하면) 인코딩까지 메인 스레드 밖에서 ---------- */
@@ -18143,7 +18150,9 @@ async function fxBakeAsync(el, edge) {
   const enc = fxEncodeFor(el);
   const w = fxWorkerGet();
   /* --- 1순위 : 원본을 ImageBitmap(Transferable)으로 넘겨 워커 안에서 drawImage+getImageData --- */
-  if (w && typeof createImageBitmap === 'function' && !window.__fxNoBitmap && !window.__fxNoWorkerBmp) {   /* 스위치 : __fxNoBitmap(예전 경로 전체) · __fxNoWorkerBmp(워커 비트맵만 끔) */
+  /* R49 — SVG 는 createImageBitmap 이 원본 크기(예: 24px) 비트맵으로 굳혀 버려 확대하면 뭉개진다
+     → 비트맵 경로를 건너뛰고 <img> 를 목표 해상도로 직접 그린다 */
+  if (!fxIsVectorSrc(el.src) && w && typeof createImageBitmap === 'function' && !window.__fxNoBitmap && !window.__fxNoWorkerBmp) {   /* 스위치 : __fxNoBitmap(예전 경로 전체) · __fxNoWorkerBmp(워커 비트맵만 끔) */
     const dims = fxTargetDims(el, edge);
     if (dims) {
       const cap = await fxWorkerHello(w);
@@ -18175,7 +18184,7 @@ async function fxBakeAsync(el, edge) {
   /* --- 2순위 : 메인에서 원본을 그리고 픽셀만 넘긴다 (createImageBitmap·OffscreenCanvas 미지원) ---
      이때도 원본은 ImageBitmap 으로 그린다 — 경로에 따라 리샘플 결과가 달라지지 않게. */
   let c = null;
-  if (typeof createImageBitmap === 'function' && !window.__fxNoBitmap) {
+  if (!fxIsVectorSrc(el.src) && typeof createImageBitmap === 'function' && !window.__fxNoBitmap) {
     const dims2 = fxTargetDims(el, edge);
     const bmp2 = dims2 ? await fxBitmapFor(el) : null;
     if (bmp2) {
@@ -18281,7 +18290,9 @@ const FX_MAX_EDGE = 2200;
 function fxEdgeFor(el) {
   if (window.__fxLive) return 460;                 /* 슬라이더 드래그 중 : 가벼운 미리보기 */
   const base = Math.max(el.w || 0, el.h || 0, 480);
-  return Math.min(FX_MAX_EDGE, Math.max(800, Math.ceil(base * 2 / 50) * 50));
+  /* R49 — SVG 벡터는 내보내기 3x 까지 선명하게 (최대 2200, 메모리 상한은 그대로) */
+  const mul = fxIsVectorSrc(el && el.src) ? 3 : 2;
+  return Math.min(FX_MAX_EDGE, Math.max(800, Math.ceil(base * mul / 50) * 50));
 }
 function fxKeyOf(el, edge) {
   return adjSig(adjOf(el)) + '|' + cssFilterSig(fxFiltersOf(el)) + '|' + edge + '|' + el.src.length + '|' + el.src.slice(-40);
@@ -24297,7 +24308,7 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
     const im = getImg(el.src);
     const nw = im && im.naturalWidth ? im.naturalWidth : need * 8;
     const nh = im && im.naturalHeight ? im.naturalHeight : need * 8;
-    const eff = Math.round(fxRasterEdgeFor(nw, nh, need));
+    const eff = fxIsVectorSrc(el.src) ? need : Math.round(fxRasterEdgeFor(nw, nh, need));
     const have = Math.max(el._fxEdge || 0, el._fxProgEdge || 0, 460);
     if (eff < have * 1.3) return;               /* 이미 충분한 해상도면 굽지 않는다 */
     const now = Date.now();
@@ -40173,6 +40184,75 @@ html body.cx-editing:has(#cxPop.on) #txOverlay .tx-pop{ display:none !important;
   R48.openAddBrandModal = openAddBrandModal;
 })();
 
+</script>
+<script id="r49-js">
+/* ============================================================================
+   R49 · 2026-12-27 — JH Studio V4
+   SVG 아이콘 색 바꾸기: 검정 배경·번짐 긴급 수정
+   ① fx 파이프라인 — SVG·알파 원본은 PNG로 굽고(투명 유지), SVG는 목표 해상도로
+      직접 래스터화(벡터 선명도 유지). 상세는 위 fxIsVectorSrc · fxEncodeFor ·
+      fxDrawSource · fxTargetDims · fxBakeAsync · fxEdgeFor 주석 참고
+   ② 색 바꾸기 시트 — 배경이 꽉 찬(불투명) 사진을 골랐을 때만 안내 문구를 바꿔 준다
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.__R49) return;
+  var R49 = window.__R49 = { ver: 1 };
+  var doc = document;
+
+  /* 이미지에 투명한 픽셀이 하나도 없으면(배경이 꽉 채워진 사진) true */
+  function imageOpaque(el) {
+    try {
+      var im = null;
+      try { im = getImg(el.src); } catch (e) { }
+      if (!im || !im.complete || !im.naturalWidth) return false;
+      var c = doc.createElement('canvas'); c.width = 48; c.height = 48;
+      var g = c.getContext('2d', { willReadFrequently: true });
+      if (!g) return false;
+      g.drawImage(im, 0, 0, 48, 48);
+      var d = g.getImageData(0, 0, 48, 48).data;
+      for (var i = 3; i < d.length; i += 4) if (d[i] < 250) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  var HINT_TRANSPARENT = '투명한 부분은 그대로 두고, 보이는 부분 전부를 고른 색 하나로 바꿔요.';
+  var HINT_OPAQUE = '배경이 불투명한 사진이에요 · 배경 제거로 배경을 먼저 지운 뒤 색을 바꾸면 원하는 부분만 바뀌어요';
+
+  function refreshHint() {
+    try {
+      var s = doc.querySelector('#cxSheet.on');
+      if (!s) return;
+      var hint = s.querySelector('.r48hint');
+      if (!hint) return;
+      var el = null; try { el = selEl(); } catch (e) { }
+      if (!el || el.type !== 'image') return;
+      var opaque = imageOpaque(el);
+      var txt = opaque ? HINT_OPAQUE : HINT_TRANSPARENT;
+      if (hint.textContent !== txt) hint.textContent = txt;
+      hint.setAttribute('data-r49opaque', opaque ? '1' : '0');
+    } catch (e) { }
+  }
+
+  try {
+    var R48 = window.__R48;
+    if (R48 && typeof R48.openRecolorSheet === 'function') {
+      var _open = R48.openRecolorSheet;
+      R48.openRecolorSheet = function () {
+        var r = _open.apply(this, arguments);
+        setTimeout(refreshHint, 30);
+        setTimeout(refreshHint, 420);
+        return r;
+      };
+      if (typeof ACTIONS !== 'undefined') ACTIONS.recolor = function () { R48.openRecolorSheet(); };
+    }
+  } catch (e) { }
+
+  R49.refreshHint = refreshHint;
+  R49.imageOpaque = imageOpaque;
+  R49.HINT_TRANSPARENT = HINT_TRANSPARENT;
+  R49.HINT_OPAQUE = HINT_OPAQUE;
+})();
 </script>
 </body>
 </html>
