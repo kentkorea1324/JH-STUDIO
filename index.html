@@ -40498,6 +40498,16 @@ html body.cx-editing:has(#cxPop.on) #txOverlay .tx-pop{ display:none !important;
 }
 .r49sz-presets button.on{ background:#111111; color:#FFFFFF; }
 .r49sz-presets button:active{ background:#E5E7EB; }
+/* R49b — 크기 조절 UI가 들어가도 800~844 높이에서 시트가 스크롤 없이 들어오게 여백 압축 (R46 규칙 유지) */
+html body #modalRoot .modal.r46exp #expPrev{ max-width:72px !important; max-height:72px !important; }
+html body #modalRoot .modal.r46exp #expPrevWrap{ padding:4px !important; }
+html body #modalRoot .modal.r46exp .modal-body{ padding:2px 16px 6px !important; }
+html body #modalRoot .modal.r46exp .field{ margin-bottom:6px !important; }
+html body #modalRoot .modal.r46exp #expKo{ margin-bottom:6px !important; }
+html body #modalRoot .modal.r46exp .row{ min-height:36px !important; padding:4px 2px !important; }
+html body #modalRoot .modal.r46exp .r49sz{ margin:6px 0 0; }
+html body #modalRoot .modal.r46exp .r49sz-presets{ margin-top:6px; }
+html body #modalRoot .modal.r46exp .r49sz-presets button{ height:30px; }
 </style>
 </body>
 </html>
