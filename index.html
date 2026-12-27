@@ -3740,8 +3740,8 @@ html[data-theme="dark"] #dock{background:#0E0E10 !important; border-top-color:rg
 .modal-head .icon-btn, .modal-head [data-close]{width:34px; height:34px; border-radius:50%}
 /* 내보내기 배율 버튼의 '한계로 축소' 표시 */
 #expScale button{position:relative}
-#expScale .exp-cap{font-style:normal; font-size:9px; font-weight:800; color:#E8843C; margin-left:2px; vertical-align:super; line-height:1}
-#expScale button.on .exp-cap{color:#FFFFFF}
+#expScale .exp-cap{font-style:normal; font-size:9px; font-weight:800; color:#C2410C; margin-left:2px; vertical-align:super; line-height:1}   /* R49 — #F4F4F5 위 4.5:1 대비(기존 #E8843C 2.45:1) */
+#expScale button.on .exp-cap{color:#C2410C}   /* R49 — 선택(.on) 버튼은 흰 바탕이라 흰 글자였던 ↓ 가 안 보였다 */
 
 /* 태블릿·넓은 화면에서 시트/모달이 화면 끝까지 늘어나지 않게 */
 @media (min-width:600px){
@@ -14429,14 +14429,27 @@ function r32GroupRect(el, eff, cw, ch) {
 function renderToCanvas(page, scale, flatten) {
   const W = (page && page.w) || S.project.w, H = (page && page.h) || S.project.h;
   const c = document.createElement('canvas');
-  /* 안전 상한 : 어떤 경로로 불려도 빈 캔버스·크래시가 나지 않게 */
-  const k = safeScaleFor(W, H, scale);
-  const eff = k < 0.999 ? scale * k : scale;
-  c.width = Math.max(1, Math.round(W * eff));
-  c.height = Math.max(1, Math.round(H * eff));
+  /* R49 — 사용자 지정 내보내기 크기(가로×세로 px, 10~10000)가 있으면 그 픽셀 그대로 렌더한다
+     (가로·세로 비율을 따로 줄 수 있어 가로/세로 배율을 각각 둔다) */
+  const ov = window.__r49ExportDims;
+  let k = 1, eff = scale, sx = 0, sy = 0;
+  if (ov && ov.W > 0 && ov.H > 0) {
+    c.width = Math.max(1, Math.round(ov.W));
+    c.height = Math.max(1, Math.round(ov.H));
+    sx = c.width / W; sy = c.height / H;
+    eff = Math.max(sx, sy);
+  } else {
+    /* 안전 상한 : 어떤 경로로 불려도 빈 캔버스·크래시가 나지 않게 */
+    k = safeScaleFor(W, H, scale);
+    eff = k < 0.999 ? scale * k : scale;
+    c.width = Math.max(1, Math.round(W * eff));
+    c.height = Math.max(1, Math.round(H * eff));
+    sx = eff; sy = eff;
+  }
   const ctx = c.getContext('2d');
   if (!ctx) return c;
-  ctx.scale(eff, eff);
+  if (ov && ov.W > 0 && ov.H > 0) ctx.setTransform(sx, 0, 0, sy, 0, 0);
+  else ctx.scale(eff, eff);
   if (flatten) { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H); }
   else if (page.bg && page.bg !== 'transparent') { ctx.fillStyle = page.bg; ctx.fillRect(0, 0, W, H); }
   const els = page.elements || [];
@@ -14455,7 +14468,7 @@ function renderToCanvas(page, scale, flatten) {
         const koCx = el.x + el.w / 2, koCy = el.y + el.h / 2;
         if (el.rot) { ctx.translate(koCx, koCy); ctx.rotate(el.rot * Math.PI / 180); ctx.translate(-koCx, -koCy); }
         ctx.globalCompositeOperation = 'destination-out';
-        ctx.globalAlpha = 1;
+        ctx.globalAlpha = (el.opacity == null ? 1 : Math.max(0, Math.min(1, el.opacity)));   /* R49 — 투명도만큼 뚫는다 */
         ctx.translate(el.x, el.y);
         window.__R43.paintSil(ctx, el);
         ctx.restore();
@@ -14490,7 +14503,7 @@ function renderToCanvas(page, scale, flatten) {
           const layer = r32LayerFor(c.width, c.height);
           const lx = layer.ctx;
           if (lx) {
-            lx.scale(eff, eff);
+            lx.setTransform(sx, 0, 0, sy, 0, 0);
             r31PaintEl(lx, el);
             ctx.save();
             ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -15550,9 +15563,22 @@ ACTIONS.quickopacity = () => {
   const el = selEl(); if (!el) return;
   const v = Math.round((el.opacity == null ? 1 : el.opacity) * 100);
   openQuickSheet('투명도',
-    '<div class="row"><span class="lbl">불투명도</span><div class="ctl"><input type="range" id="qoR" min="5" max="100" value="' + v + '"><span class="val" id="qoV">' + v + '%</span></div></div>',
+    '<div class="row"><span class="lbl">불투명도</span><div class="ctl"><input type="range" id="qoR" min="5" max="100" value="' + v + '"><span class="val" id="qoV">' + v + '%</span></div></div>' +
+    /* R49 — 모든 요소 종류(이미지·글자·도형·선·SVG…)에서 한 번에 켜고 끄는 겹친 부분 뚫기 스위치 */
+    '<div class="r45koRow"><div><b>겹친 부분 뚫기</b><span class="r45koHint" id="qoKoHint">' + (el.cutout ? '켜짐 · 이 요소 모양대로 아래 레이어를 뚫어요.' : '켜면 이 요소의 모양대로 아래 레이어를 뚫어요.') + '</span></div>' +
+    '<div class="switch' + (el.cutout ? ' on' : '') + '" id="qoKo" data-r43ko="1" role="switch" aria-checked="' + (el.cutout ? 'true' : 'false') + '" aria-label="겹친 부분 뚫기"></div></div>',
     (api) => {
       const r = $('#qoR', api.el), lab = $('#qoV', api.el);
+      /* R43 전역 클릭 핸들러가 el.cutout 을 토글한 뒤 스위치 표시를 맞춘다 */
+      const koSw = $('#qoKo', api.el), koHint = $('#qoKoHint', api.el);
+      if (koSw) koSw.addEventListener('click', function () {
+        setTimeout(function () {
+          const e2 = selEl(); if (!e2) return;
+          koSw.classList.toggle('on', !!e2.cutout);
+          koSw.setAttribute('aria-checked', e2.cutout ? 'true' : 'false');
+          if (koHint) koHint.textContent = e2.cutout ? '켜짐 · 이 요소 모양대로 아래 레이어를 뚫어요.' : '켜면 이 요소의 모양대로 아래 레이어를 뚫어요.';
+        }, 0);
+      });
       let pushed = false, dragIdx = -1;
       const settle = () => {
         if (!pushed) return;
@@ -23396,6 +23422,17 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
     });
   }
 
+  /* R49 — 대용량 내보내기용 : toBlob 만 쓰고(거대한 base64 대체 경로 없음) 시간 초과면 실패로 돌려준다 */
+  function canvasBlobSafe(canvas, mime, q, timeoutMs) {
+    return new Promise((res) => {
+      let done = false;
+      const fin = (v) => { if (done) return; done = true; clearTimeout(t); res(v || null); };
+      const t = setTimeout(function () { fin(null); }, timeoutMs || 180000);
+      try { canvas.toBlob(function (b) { fin(b); }, mime, q); } catch (e) { fin(null); }
+    });
+  }
+  window.__r49CanvasBlobSafe = canvasBlobSafe;
+
   /* 배경 처리 : page(페이지 배경 그대로) · white(흰 바탕) · none(투명) */
   function renderWithBg(page, scale, bg) {
     const prev = page.bg;
@@ -23614,7 +23651,7 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
     return base + (allPages ? '_p' + (idx + 1) : '') + '.' + fmt.ext;
   }
 
-  async function exportNow(fmt, scale, allPages, transparent) {
+  async function exportNow(fmt, scale, allPages, transparent, sizeOpt) {
     window.__fxLive = false;
     try { if (window.__R43) { window.__R43.exportOn = false; } } catch (e) {}
     saveExportReq(fmt, scale, allPages, transparent);
@@ -23623,25 +23660,79 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
     const pages = allPages ? S.project.pages.slice() : [curPage()];
     await ensureExportFonts(pages);
     for (let i = 0; i < pages.length; i++) { try { await preloadPage(pages[i]); } catch (e) {} }
-    /* 기기 한계(한 변 4096px · 1600만 화소)를 넘으면 안전 배율로 낮춰 저장한다 */
+
+    /* R49 — 10~10000px 사용자 지정 크기. 지정되면 그 픽셀 그대로 시도하고,
+       실패(빈 캔버스·인코딩 실패)하면 명확한 안내와 함께 중단한다 */
+    const custom = !!(sizeOpt && sizeOpt.w > 0 && sizeOpt.h > 0);
+    const failMsg = (w, h) => {
+      const e = new Error('export-failed');
+      e.r49msg = '이 기기에서는 ' + w + ' × ' + h + ' px 내보내기를 처리하지 못했어요 · 크기를 줄이거나 배율을 낮춰 다시 시도해 주세요';
+      return e;
+    };
     let capped = null;
-    if (window.exportScaleCap) {
-      let cap = { scale: scale, capped: false };
-      for (const pg of pages) {
-        const c2 = exportScaleCap((pg && pg.w) || S.project.w, (pg && pg.h) || S.project.h, scale);
-        if (c2.scale < cap.scale) cap = c2;
+    let W, H;
+    const pgW0 = (pages[0] && pages[0].w) || S.project.w, pgH0 = (pages[0] && pages[0].h) || S.project.h;
+    if (custom) {
+      W = Math.max(10, Math.min(10000, Math.round(sizeOpt.w)));
+      H = Math.max(10, Math.min(10000, Math.round(sizeOpt.h)));
+      scale = Math.round((W / Math.max(1, pgW0)) * 1000) / 1000;
+    } else {
+      /* 기기 한계(한 변 4096px · 1600만 화소)를 넘으면 안전 배율로 낮춰 저장한다 */
+      if (window.exportScaleCap) {
+        let cap = { scale: scale, capped: false };
+        for (const pg of pages) {
+          const c2 = exportScaleCap((pg && pg.w) || S.project.w, (pg && pg.h) || S.project.h, scale);
+          if (c2.scale < cap.scale) cap = c2;
+        }
+        if (cap.capped) { capped = cap.scale; scale = cap.scale; }
       }
-      if (cap.capped) { capped = cap.scale; scale = cap.scale; }
+      W = Math.round(pgW0 * scale);
+      H = Math.round(pgH0 * scale);
     }
-    const W = Math.round((pages[0] && pages[0].w || S.project.w) * scale),
-          H = Math.round((pages[0] && pages[0].h || S.project.h) * scale);
+    const renderExp = (pg, bg) => {
+      let c;
+      try {
+        if (window.__R43) window.__R43.exportOn = !!(F.alpha && window.__R43.koFmtAlpha !== false && window.__R43.koMode !== 'off');
+        if (custom) { window.__r49ExportDims = { W: W, H: H }; c = renderWithBg(pg, 1, bg); }
+        else c = renderWithBg(pg, scale, bg);
+      } finally {
+        window.__r49ExportDims = null;
+        try { if (window.__R43) window.__R43.exportOn = false; } catch (e) {}
+      }
+      return c;
+    };
+    /* 렌더 결과가 실제로 그려졌는지(비었거나 통째로 검은 죽은 캔버스가 아닌지) 확인 */
+    const canvasOk = (c, bg) => {
+      if (!c) return false;
+      if (custom && (c.width !== W || c.height !== H)) return false;
+      try {
+        let want = false;
+        const pg = pages[0];
+        if (bg !== 'none') want = true;
+        else if (pg && ((pg.bg && pg.bg !== 'transparent') || (pg.elements || []).some(function (e) { return e && !e.hidden; }))) want = true;
+        if (!want) return true;
+        const s = document.createElement('canvas'); s.width = 32; s.height = 32;
+        const g = s.getContext('2d', { willReadFrequently: true });
+        if (!g) return true;
+        g.drawImage(c, 0, 0, 32, 32);
+        const d = g.getImageData(0, 0, 32, 32).data;
+        let nonEmpty = 0, black = 0;
+        for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 0) { nonEmpty++; if (d[i] < 8 && d[i + 1] < 8 && d[i + 2] < 8) black++; } }
+        if (nonEmpty === 0) return false;
+        if (bg !== 'none' && black === nonEmpty) return false;
+        return true;
+      } catch (e) { return true; }
+    };
+    const freeCanvas = (c) => { try { c.width = 0; c.height = 0; } catch (e) {} };
 
     if (F.id === 'pdf') {
       const jpegs = [];
       for (let i = 0; i < pages.length; i++) {
-        const c = renderWithBg(pages[i], scale, 'white');
-        const b = await canvasBlob(c, 'image/jpeg', 0.94);
-        if (!b) throw new Error('jpeg');
+        const c = renderExp(pages[i], 'white');
+        if (!canvasOk(c, 'white')) { freeCanvas(c); throw failMsg(W, H); }
+        const b = custom ? await canvasBlobSafe(c, 'image/jpeg', 0.94, 120000) : await canvasBlob(c, 'image/jpeg', 0.94);
+        if (custom) freeCanvas(c);
+        if (!b) throw failMsg(W, H);
         jpegs.push(new Uint8Array(await b.arrayBuffer()));
         if (i < pages.length - 1) await new Promise(r => setTimeout(r, 40));
       }
@@ -23658,23 +23749,22 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
     for (let i = 0; i < pages.length; i++) {
       const bg = (F.alpha && transparent) ? 'none' : 'white';
       /* R43 : PNG·WebP 이고 뚫기 옵션이 켜져 있으면 이 렌더에서만 녹아웃을 적용 */
-      let c;
-      try {
-        if (window.__R43) window.__R43.exportOn = !!(F.alpha && window.__R43.koFmtAlpha !== false && window.__R43.koMode !== 'off');
-        c = renderWithBg(pages[i], scale, bg);
-      } finally { try { if (window.__R43) window.__R43.exportOn = false; } catch (e) {} }
+      const c = renderExp(pages[i], bg);
+      if (!canvasOk(c, bg)) { freeCanvas(c); throw failMsg(W, H); }
       const q = F.id === 'png' ? undefined : 0.94;
-      let blob = await canvasBlob(c, F.mime, q);
-      if (!blob) throw new Error('blob');
+      let blob = custom ? await canvasBlobSafe(c, F.mime, q, 180000) : await canvasBlob(c, F.mime, q);
+      if (!blob) { freeCanvas(c); throw failMsg(W, H); }
       if (F.id === 'webp' && blob.type !== 'image/webp') {
         /* WebP 를 못 만드는 환경이면 PNG 로 대신 저장하고 알린다 */
-        blob = await canvasBlob(c, 'image/png');
+        blob = custom ? await canvasBlobSafe(c, 'image/png', undefined, 180000) : await canvasBlob(c, 'image/png');
+        if (!blob) { freeCanvas(c); throw failMsg(W, H); }
         downloadBlob(blob, outName(FORMATS[0], allPages, i));
         toast('이 기기에서는 WebP 대신 PNG로 저장했어요');
       } else {
         downloadBlob(blob, outName(F, allPages, i));
         toast('내보냈어요 · ' + (allPages ? (i + 1) + '/' + pages.length : F.label + ' ' + W + '×' + H));
       }
+      if (custom) freeCanvas(c);
       total += blob.size;
       lastBlob = blob; lastName = outName(F, allPages, i);
       if (i < pages.length - 1) await new Promise(r => setTimeout(r, 520));
@@ -23697,8 +23787,21 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
     const hasWebp = webpSupported();
     const F = () => FORMATS.filter(f => f.id === fmt)[0];
 
-    const outW = () => Math.round(S.project.w * scale);
-    const outH = () => Math.round(S.project.h * scale);
+    /* R49 — 내보내기 픽셀 크기(가로×세로, 10~10000px) · 비율 유지 잠금 · 퀵 프리셋 */
+    const PW0 = Math.max(1, S.project.w), PH0 = Math.max(1, S.project.h);
+    const SZ_MIN = 10, SZ_MAX = 10000;
+    const clampSz = (v) => Math.max(SZ_MIN, Math.min(SZ_MAX, Math.round(Number(v) || 0)));
+    let lockRatio = true;
+    let sizeW = clampSz(PW0 * scale), sizeH = clampSz(PH0 * scale);
+    const ratioPair = (v, driver) => {
+      v = clampSz(v);
+      let w, h;
+      if (driver === 'h') { h = v; w = Math.round(h * PW0 / PH0); if (w > SZ_MAX) { w = SZ_MAX; h = Math.round(w * PH0 / PW0); } if (w < SZ_MIN) { w = SZ_MIN; h = Math.round(w * PH0 / PW0); } }
+      else { w = v; h = Math.round(w * PH0 / PW0); if (h > SZ_MAX) { h = SZ_MAX; w = Math.round(h * PW0 / PH0); } if (h < SZ_MIN) { h = SZ_MIN; w = Math.round(h * PW0 / PH0); } }
+      return [clampSz(w), clampSz(h)];
+    };
+    const outW = () => sizeW;
+    const outH = () => sizeH;
 
     const body =
       '<div style="display:flex;justify-content:center;padding:2px 0 14px">' +
@@ -23712,10 +23815,23 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
       '</div></div>' +
       '<div class="field"><label>해상도</label><div class="seg" id="expScale" style="width:100%">' +
       [1, 2, 3].map(s => {
-        const over = window.exportScaleCap && exportScaleCap(S.project.w, S.project.h, s).capped;
-        return '<button style="flex:1" data-scale="' + s + '" class="' + (s === scale ? 'on' : '') + '">' + s + 'x' + (over ? '<i class="exp-cap">↓</i>' : '') + '</button>';
+        const over = Math.max(PW0 * s, PH0 * s) > SZ_MAX;
+        const onS = Math.round(PW0 * s) === sizeW && Math.round(PH0 * s) === sizeH;
+        return '<button style="flex:1" data-scale="' + s + '" class="' + (onS ? 'on' : '') + '">' + s + 'x' + (over ? '<i class="exp-cap">↓</i>' : '') + '</button>';
       }).join('') +
-      '</div><div class="hint" id="expSize" style="margin-top:6px"></div></div>' +
+      '</div>' +
+      '<div class="r49sz" id="r49sz">' +
+        '<div class="r49sz-row">' +
+          '<input class="r49sz-in" id="r49szW" type="number" inputmode="numeric" min="10" max="10000" step="1" value="' + sizeW + '" aria-label="가로 크기(px)">' +
+          '<span class="r49sz-x" aria-hidden="true">×</span>' +
+          '<input class="r49sz-in" id="r49szH" type="number" inputmode="numeric" min="10" max="10000" step="1" value="' + sizeH + '" aria-label="세로 크기(px)">' +
+          '<button type="button" class="r49sz-lock' + (lockRatio ? ' on' : '') + '" id="r49szLock" aria-pressed="true" aria-label="비율 유지">' + ic('lock', 'ico-sm') + '</button>' +
+        '</div>' +
+        '<div class="r49sz-presets" id="r49szPresets">' +
+          [500, 1000, 2000, 4000, 10000].map(n => '<button type="button" data-r49sz="' + n + '">' + n + '</button>').join('') +
+        '</div>' +
+        '<div class="hint" id="expSize" style="margin-top:6px"></div>' +
+      '</div></div>' +
       '<div class="row"><span class="lbl">모든 페이지</span><div class="ctl"><span class="p-sub" id="expPageCount">' + S.project.pages.length + '페이지</span><div class="switch" id="expAll"></div></div></div>' +
       '<div class="row"><span class="lbl">투명 배경</span><div class="ctl"><span class="p-sub">PNG · WebP</span><div class="switch' + (transparent ? ' on' : '') + '" id="expTrans"></div></div></div>' +
       '<div class="row r43ko-row" id="expKoRow"><span class="lbl">겹친 부분 뚫기</span><div class="ctl"><span class="p-sub" id="expKoNote"></span></div></div>' +
@@ -23766,14 +23882,16 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
           const txt = $('#expSize', root);
           if (txt) {
             const pages = allPages ? S.project.pages.length : 1;
-            const cap = (window.exportScaleCap ? exportScaleCap(S.project.w, S.project.h, scale) : { scale: scale, capped: false });
-            const dims = cap.capped
-              ? Math.round(S.project.w * cap.scale) + ' × ' + Math.round(S.project.h * cap.scale) + ' px'
-              : outW() + ' × ' + outH() + ' px';
-            txt.textContent = f.label + ' · ' + dims + (allPages && pages > 1 ? ' · ' + pages + '장' : '') +
-              (cap.capped ? ' · 기기 한계로 ' + cap.scale + 'x 저장' : '');
-            txt.style.color = cap.capped ? '#E8843C' : '';
+            txt.textContent = f.label + ' · ' + sizeW + ' × ' + sizeH + ' px' + (allPages && pages > 1 ? ' · ' + pages + '장' : '') +
+              (sizeW * sizeH > 25000000 ? ' · 큰 크기는 기기에 따라 시간이 걸리거나 실패할 수 있어요' : '');
+            txt.style.color = '';
           }
+          const inW0 = $('#r49szW', root), inH0 = $('#r49szH', root), lk0 = $('#r49szLock', root);
+          if (inW0 && document.activeElement !== inW0) inW0.value = sizeW;
+          if (inH0 && document.activeElement !== inH0) inH0.value = sizeH;
+          if (lk0) { lk0.classList.toggle('on', lockRatio); lk0.setAttribute('aria-pressed', lockRatio ? 'true' : 'false'); }
+          $$('#expScale [data-scale]', root).forEach(x => { const s0 = parseInt(x.dataset.scale, 10); x.classList.toggle('on', Math.round(PW0 * s0) === sizeW && Math.round(PH0 * s0) === sizeH); });
+          $$('#r49szPresets [data-r49sz]', root).forEach(x => x.classList.toggle('on', Math.max(sizeW, sizeH) === parseInt(x.dataset.r49sz, 10)));
           const trans = $('#expTrans', root);
           const alphaOk = !!f.alpha;
           if (trans) {
@@ -23804,8 +23922,36 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
         }));
         $$('#expScale [data-scale]', root).forEach(b => b.addEventListener('click', () => {
           scale = parseInt(b.dataset.scale, 10);
-          $$('#expScale [data-scale]', root).forEach(x => x.classList.toggle('on', x === b));
+          sizeW = clampSz(Math.round(PW0 * scale)); sizeH = clampSz(Math.round(PH0 * scale));
           refresh(); haptic(3);
+        }));
+        /* R49 — 크기 입력(10~10000) · 비율 유지 잠금 · 퀵 프리셋 */
+        const applyW = (v) => { if (lockRatio) { const p = ratioPair(v, 'w'); sizeW = p[0]; sizeH = p[1]; } else sizeW = clampSz(v); refresh(); };
+        const applyH = (v) => { if (lockRatio) { const p = ratioPair(v, 'h'); sizeW = p[0]; sizeH = p[1]; } else sizeH = clampSz(v); refresh(); };
+        const inW = $('#r49szW', root), inH = $('#r49szH', root);
+        if (inW) {
+          inW.addEventListener('change', () => { applyW(inW.value); inW.value = sizeW; try { haptic(3); } catch (e) {} });
+          inW.addEventListener('input', () => { const v = parseInt(inW.value, 10); if (isFinite(v) && v >= SZ_MIN && v <= SZ_MAX) applyW(v); });
+          inW.addEventListener('blur', () => { inW.value = sizeW; });
+          inW.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inW.blur(); } });
+        }
+        if (inH) {
+          inH.addEventListener('change', () => { applyH(inH.value); inH.value = sizeH; try { haptic(3); } catch (e) {} });
+          inH.addEventListener('input', () => { const v = parseInt(inH.value, 10); if (isFinite(v) && v >= SZ_MIN && v <= SZ_MAX) applyH(v); });
+          inH.addEventListener('blur', () => { inH.value = sizeH; });
+          inH.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inH.blur(); } });
+        }
+        const lkBtn = $('#r49szLock', root);
+        if (lkBtn) lkBtn.addEventListener('click', () => {
+          lockRatio = !lockRatio;
+          if (lockRatio) { const p = ratioPair(sizeW, 'w'); sizeW = p[0]; sizeH = p[1]; }
+          refresh(); haptic(4);
+        });
+        $$('#r49szPresets [data-r49sz]', root).forEach(b => b.addEventListener('click', () => {
+          const n = parseInt(b.dataset.r49sz, 10);
+          const p = (PW0 >= PH0) ? ratioPair(n, 'w') : ratioPair(n, 'h');
+          sizeW = p[0]; sizeH = p[1];
+          refresh(); haptic(4);
         }));
         $('#expAll', root).addEventListener('click', (e) => {
           allPages = !allPages; e.currentTarget.classList.toggle('on', allPages); refresh(); haptic(3);
@@ -23877,16 +24023,17 @@ html[data-theme="dark"] #cxKb, html[data-theme="dark"] #cxCard, html[data-theme=
           btn.innerHTML = '저장 중…';
           try {
             await prewarm();
-            const res = await exportNow(fmt, scale, allPages, transparent);
+            const res = await exportNow(fmt, scale, allPages, transparent, { w: sizeW, h: sizeH });
             btn.innerHTML = label;
             delete btn.dataset.busy;
             /* 닫지 않고 결과를 보여 준다 — 자동 저장이 막힌 기기에서도 한 번 더 탭하면 열린다 */
             showResult(res);
             haptic(6);
           } catch (e) {
-            toast('내보내기에 실패했어요');
+            toast((e && e.r49msg) || '내보내기에 실패했어요', e && e.r49msg ? 4200 : undefined);
             btn.innerHTML = label;
             delete btn.dataset.busy;
+            try { haptic(3); } catch (er) {}
           }
         });
       }
@@ -37267,8 +37414,11 @@ input[type=range]::-webkit-slider-runnable-track{ background:linear-gradient(to 
     if (!R43.koFmtAlpha) return false;
     const mode = R43.koMode || 'settings';
     if (mode === 'off') return false;
-    if (mode === 'all') return R43.isTransparent(el);
-    return el && el.cutout === true;
+    if (!el || el.hidden) return false;
+    /* R49 — '전부 뚫기'는 요소 종류(이미지·글자·도형·선·스티커…)와 투명 여부를 가리지 않고
+       모든 요소가 위에 겹친 아래를 자기 모양대로 뚫는다 */
+    if (mode === 'all') return true;
+    return el.cutout === true;
   };
 
   /* 실루엣 그리기 — 요소 로컬 좌표(0,0 ~ w,h). 아래 레이어를 지울 모양만 단색으로 그린다 */
@@ -37285,18 +37435,65 @@ input[type=range]::-webkit-slider-runnable-track{ background:linear-gradient(to 
     }
     if (el.type === 'text') {
       try {
+        /* R49 — 글자 실루엣: 부분 스타일(runs)·외곽선·밑줄/취소선·곡선·박스·그라데이션까지 실제 보이는 글자 모양 그대로.
+           투명하게 만든 부분(색 알파 0)은 보이지 않으므로 뚫지도 않는다 */
+        /* 글자 잉크는 색과 무관하게 '모양'이 실루엣이다(투명한 색 글자도 그 글자 모양대로 뚫는다 — R43 규칙).
+           박스 배경은 투명으로 비운 경우에만 실루엣에서 뺀다 */
+        const boxVisible = !!(el.box && el.box.on) && alphaOf(el.box && el.box.color) !== 0;
         const proxy = Object.assign({}, el, {
           color: '#000000',
           shadow: Object.assign({}, el.shadow || {}, { on: false }),
           glow: Object.assign({}, el.glow || {}, { on: false }),
-          box: Object.assign({}, el.box || {}, { on: false })
+          box: Object.assign({}, el.box || {}, { on: boxVisible, color: '#000000' })
         });
         if (el.outline && el.outline.on) proxy.outline = Object.assign({}, el.outline, { color: '#000000' });
+        if (el.runs && el.runs.length) proxy.runs = el.runs.map(function (r) {
+          var o = Object.assign({}, r);
+          if (o.c != null) o.c = '#000000';
+          if (o.bg) o.bg = (alphaOf(o.bg) === 0 ? 'rgba(0,0,0,0)' : '#000000');
+          return o;
+        });
         paintTextOf(ctx, proxy, null);
       } catch (e) {}
       return;
     }
     if (el.type === 'image') {
+      /* R49 — 이미지 실루엣 = 실제로 보이는 픽셀(알파) 모양.
+         색 바꾸기(__rc)·필터·블러·SVG·프레임·모서리·반전·기울이기·지우개까지 반영한다
+         (destination-out 이라 이미지의 알파만큼 그대로 지워진다) */
+      try {
+        let url = el.src;
+        try { if (typeof needsFx === 'function' && needsFx(el) && typeof fxURL === 'function') url = fxURL(el) || el.src; } catch (e) {}
+        let im = null;
+        try { im = getImg(url); } catch (e) {}
+        if (!im || !im.complete || !im.naturalWidth) { try { im = getImg(el.src); } catch (e) {} }
+        if (im && im.complete && im.naturalWidth) {
+          ctx.save();
+          try { r19ClipPhoto(ctx, el, w, h); } catch (e) { roundRectPath(ctx, 0, 0, w, h, el.radius || 0); ctx.clip(); }
+          ctx.translate(el.flipX ? w : 0, el.flipY ? h : 0);
+          ctx.scale(el.flipX ? -1 : 1, el.flipY ? -1 : 1);
+          if (el.skewX || el.skewY) {
+            const sx = Math.tan((el.skewX || 0) * Math.PI / 180), sy = Math.tan((el.skewY || 0) * Math.PI / 180);
+            ctx.translate(w / 2, h / 2); ctx.transform(1, sy, sx, 1, 0, 0); ctx.translate(-w / 2, -h / 2);
+          }
+          const cr = coverSrcRect(im.naturalWidth || im.width, im.naturalHeight || im.height, w, h);
+          ctx.imageSmoothingEnabled = true; try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+          ctx.drawImage(im, cr.sx, cr.sy, cr.sw, cr.sh, 0, 0, w, h);
+          if (el.retouch && el.retouch.erase && el.retouch.erase.length) {
+            el.retouch.erase.forEach(function (st) {
+              ctx.beginPath();
+              const r0 = Math.max(2, st.r * w);
+              if (st.pts.length < 2) { ctx.arc(st.pts[0][0] * w, st.pts[0][1] * h, r0, 0, Math.PI * 2); ctx.fill(); return; }
+              ctx.lineWidth = r0 * 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              ctx.moveTo(st.pts[0][0] * w, st.pts[0][1] * h);
+              for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i][0] * w, st.pts[i][1] * h);
+              ctx.stroke();
+            });
+          }
+          ctx.restore();
+          return;
+        }
+      } catch (e) {}
       try {
         const fr = (typeof r19FrameOf === 'function') ? r19FrameOf(el) : null;
         if (fr) ctx.fill(new Path2D(r19FrameClipD(fr, w, h)), r19FrameEO(fr) ? 'evenodd' : 'nonzero');
@@ -37349,9 +37546,22 @@ input[type=range]::-webkit-slider-runnable-track{ background:linear-gradient(to 
   }
   function holeSig(list) {
     return list.map(function (e) {
+      let fxs = '';
+      try {
+        if (typeof needsFx === 'function' && needsFx(e) && typeof fxURL === 'function') {
+          const u = fxURL(e); const im = u ? getImg(u) : null;
+          fxs = 'fx' + ((im && im.complete && im.naturalWidth) ? '1' : '0');
+        }
+      } catch (err) { }
       return [e.id, e.x, e.y, e.w, e.h, e.rot || 0, e.type, e.shape || '', e.sticker || '', e.frame || '',
         e.text || '', e.font || '', e.size || 0, e.weight || 0, e.color || '', e.fill || '', e.radius || 0,
-        e.flipX ? 1 : 0, e.flipY ? 1 : 0, e.content || '', e.lw || 0].join(',');
+        e.flipX ? 1 : 0, e.flipY ? 1 : 0, e.content || '', e.lw || 0,
+        e.italic ? 1 : 0, e.underline ? 1 : 0, e.strike ? 1 : 0, e.skewX || 0, e.skewY || 0,
+        e.opacity == null ? 1 : e.opacity, e.cutout ? 1 : 0,
+        (e.outline && e.outline.on) ? (e.outline.width || 0) : 0,
+        (e.box && e.box.on) ? 1 : 0, (e.curve && e.curve.on) ? 1 : 0,
+        (e.grad && e.grad.on) ? 1 : 0, (e.stroke && e.stroke.on) ? 1 : 0,
+        (e.runs && e.runs.length) ? JSON.stringify(e.runs) : '', fxs].join(',');
     }).join(';');
   }
   function maskURL(target, holes, W, H) {
@@ -37372,6 +37582,7 @@ input[type=range]::-webkit-slider-runnable-track{ background:linear-gradient(to 
     }
     holes.forEach(function (c) {
       ctx.save();
+      ctx.globalAlpha = (c.opacity == null ? 1 : Math.max(0, Math.min(1, c.opacity)));   /* R49 — 투명도만큼 뚫는다 */
       ctx.translate(c.x + c.w / 2, c.y + c.h / 2);
       ctx.rotate((c.rot || 0) * Math.PI / 180);
       ctx.translate(-c.w / 2, -c.h / 2);
@@ -37462,7 +37673,7 @@ input[type=range]::-webkit-slider-runnable-track{ background:linear-gradient(to 
       const note = Q('#expKoNote', root || document);
       let nCut = 0;
       try { nCut = ((curPage().elements) || []).filter(function (e) { return e.cutout && !e.hidden; }).length; } catch (e) {}
-      if (note) note.textContent = !alphaOk ? 'PNG · WebP만' : (mode === 'settings' ? '켜 둔 요소 ' + nCut + '개' : mode === 'all' ? '투명 요소 모두' : '꺼짐');
+      if (note) note.textContent = !alphaOk ? 'PNG · WebP만' : (mode === 'settings' ? '켜 둔 요소 ' + nCut + '개' : mode === 'all' ? '모든 요소' : '꺼짐');
       const row = Q('#expKoRow', root || document); if (row) row.style.opacity = alphaOk ? '1' : '.5';
     } catch (e) {}
   };
@@ -37485,11 +37696,14 @@ input[type=range]::-webkit-slider-runnable-track{ background:linear-gradient(to 
         let el = null; try { el = selEl(); } catch (e) {}
         if (!el) return h;
         const tr = R43.isTransparent(el);
+        const isImg = el.type === 'image';
         const sw = '<div class="switch' + (el.cutout ? ' on' : '') + '" data-r43ko="1" role="switch" aria-checked="' + (el.cutout ? 'true' : 'false') + '" aria-label="겹친 부분 뚫기"></div>';
         const hint = !el.cutout
-          ? '켜면 투명한 부분 모양대로 아래 레이어를 지워요. PNG·WebP로 저장하면 그 부분이 진짜 투명해져요.'
+          ? (isImg ? '켜면 이미지에서 보이는 부분의 모양대로 아래 레이어를 뚫어요. PNG·WebP로 저장하면 그 부분이 진짜 투명해져요.'
+                   : '켜면 이 요소의 모양대로 아래 레이어를 뚫어요. PNG·WebP로 저장하면 그 부분이 진짜 투명해져요.')
           : (tr ? '투명한 부분 모양대로 아래 레이어를 지워요. 저장한 PNG·WebP에서 이 부분은 알파 0으로 비워져요.'
-                : '지금은 색이 불투명해서 아래가 안 비쳐요. 색을 투명으로 바꾸면 뚫린 모양이 보여요.');
+                : (isImg ? '켜짐 · 이미지에서 보이는 부분 모양대로 아래 레이어를 뚫어요. 투명한 부분은 그대로 보여요.'
+                         : '켜짐 · 이 요소 모양대로 아래 레이어를 뚫어요. 색을 투명으로 바꾸면 뚫린 부분이 배경으로 비쳐요.'));
         const koSec = '<div class="sec r43ko-sec"><div class="sec-h"><h3>겹친 부분 뚫기</h3>' + sw + '</div><div class="hint">' + hint + '</div></div>';
         const firstSec = h.indexOf('<div class="sec">');
         return firstSec >= 0 ? (h.slice(0, firstSec) + koSec + h.slice(firstSec)) : (h + koSec);
@@ -40254,5 +40468,36 @@ html body.cx-editing:has(#cxPop.on) #txOverlay .tx-pop{ display:none !important;
   R49.HINT_OPAQUE = HINT_OPAQUE;
 })();
 </script>
+<style id="r49b-css">
+/* ============================================================================
+   R49b · 2026-12-27 — 내보내기 픽셀 크기(10~10000px) · 순백+차콜 모노톤
+   ============================================================================ */
+.r49sz{ margin: 8px 0 2px; }
+.r49sz-row{ display:flex; align-items:center; gap:6px; }
+.r49sz-in{
+  flex:1; min-width:0; height:40px; border-radius:10px; padding:0 6px;
+  box-shadow: inset 0 0 0 1.5px #E5E7EB; background:#FFFFFF; color:#111111;
+  font-size:14px; font-weight:700; letter-spacing:.01em; text-align:center;
+  font-variant-numeric: tabular-nums; -moz-appearance:textfield; margin:0;
+}
+.r49sz-in:focus{ box-shadow: inset 0 0 0 1.5px #111111; outline:none; }
+.r49sz-in::-webkit-outer-spin-button, .r49sz-in::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.r49sz-x{ flex:none; font-size:13px; font-weight:700; color:#6B7280; }
+.r49sz-lock{
+  flex:none; width:40px; height:40px; border-radius:10px; display:grid; place-items:center;
+  background:#F4F4F5; color:#6B7280; -webkit-tap-highlight-color:transparent;
+}
+.r49sz-lock svg{ width:17px; height:17px; }
+.r49sz-lock.on{ background:#111111; color:#FFFFFF; }
+.r49sz-lock:active{ background:#E5E7EB; }
+.r49sz-presets{ display:flex; gap:6px; margin-top:8px; }
+.r49sz-presets button{
+  flex:1; min-width:0; height:32px; border-radius:9px; background:#F4F4F5; color:#111111;
+  font-size:11.5px; font-weight:700; letter-spacing:-.01em; font-variant-numeric:tabular-nums;
+  -webkit-tap-highlight-color:transparent;
+}
+.r49sz-presets button.on{ background:#111111; color:#FFFFFF; }
+.r49sz-presets button:active{ background:#E5E7EB; }
+</style>
 </body>
 </html>
